@@ -5,8 +5,10 @@ import com.cisneros_guevara_lara.SkyRoute.model.Usuario;
 import com.cisneros_guevara_lara.SkyRoute.repository.UsuarioRepository;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -17,10 +19,53 @@ import org.springframework.core.annotation.Order;
 import org.springframework.security.authentication.ProviderManager;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
 import com.cisneros_guevara_lara.SkyRoute.model.Cliente;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
 @Configuration
 @EnableWebSecurity
 public class SecurityConfig {
+
+    @Bean
+    @Order(0)
+    public SecurityFilterChain apiFilterChain(HttpSecurity http,
+                                              JwtService jwtService,
+                                              UserDetailsService userDetailsService) throws Exception {
+        http
+                .securityMatcher("/api/**")
+                .csrf(csrf -> csrf.disable())                 // la API no usa cookies, usa token
+                .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .formLogin(form -> form.disable())
+                .httpBasic(basic -> basic.disable())
+                .authorizeHttpRequests(auth -> auth
+                        // Públicos
+                        .requestMatchers(HttpMethod.POST, "/api/auth/login", "/api/auth/registro").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/rutas/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/vuelos").permitAll()
+                        // Todo lo demás: JWT de un cliente
+                        .anyRequest().hasRole("CLIENTE")
+                )
+                .exceptionHandling(ex -> ex
+                        // Sin token / token inválido o expirado -> 401 en JSON
+                        .authenticationEntryPoint((request, response, e) ->
+                                escribirError(response, 401, "Debes iniciar sesión: falta el token o no es válido"))
+                        // Con token pero sin permiso -> 403 en JSON
+                        .accessDeniedHandler((request, response, e) ->
+                                escribirError(response, 403, "No tienes permiso para acceder a este recurso"))
+                )
+                .addFilterBefore(new JwtAuthFilter(jwtService, userDetailsService),
+                        UsernamePasswordAuthenticationFilter.class);
+
+        return http.build();
+    }
+
+    private static void escribirError(jakarta.servlet.http.HttpServletResponse response,
+                                      int status, String mensaje) throws java.io.IOException {
+        response.setStatus(status);
+        response.setContentType("application/json;charset=UTF-8");
+        response.getWriter().write("{\"mensaje\":\"" + mensaje + "\",\"detalles\":[],\"fecha\":\""
+                + java.time.LocalDateTime.now() + "\"}");
+    }
+
     @Bean
     @Order(1)
     public SecurityFilterChain adminFilterChain(HttpSecurity http,
