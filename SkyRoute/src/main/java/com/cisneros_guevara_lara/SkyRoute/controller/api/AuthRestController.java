@@ -2,6 +2,7 @@ package com.cisneros_guevara_lara.SkyRoute.controller.api;
 
 import com.cisneros_guevara_lara.SkyRoute.model.Cliente;
 import com.cisneros_guevara_lara.SkyRoute.model.Usuario;
+import com.cisneros_guevara_lara.SkyRoute.repository.ClienteRepository;
 import com.cisneros_guevara_lara.SkyRoute.repository.UsuarioRepository;
 import com.cisneros_guevara_lara.SkyRoute.security.JwtService;
 import jakarta.validation.Valid;
@@ -10,13 +11,12 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-import com.cisneros_guevara_lara.SkyRoute.dto.api.LoginResponse;
+import com.cisneros_guevara_lara.SkyRoute.dto.api.*;
 
 @RestController
 @RequestMapping("/api/auth")
@@ -24,26 +24,26 @@ import com.cisneros_guevara_lara.SkyRoute.dto.api.LoginResponse;
 public class AuthRestController {
     private final AuthenticationManager authenticationManager;
     private final UsuarioRepository usuarioRepository;
+    private final ClienteRepository clienteRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
 
+    // index.html / login
     @PostMapping("/sesiones")
     public ResponseEntity<LoginResponse> autenticar(@Valid @RequestBody LoginRequest request) {
-        // Valida credenciales contra Spring Security
-        Authentication auth = authenticationManager.authenticate(
-                new UsernamePasswordAuthenticationToken(request.getCorreo(), request.getPassword())
+        authenticationManager.authenticate(
+                new UsernamePasswordAuthenticationToken(request.getCorreo(), request.getContrasenia())
         );
 
-        // Busca el usuario para extraer sus datos y generar el token
         Usuario usuario = usuarioRepository.findByCorreo(request.getCorreo())
                 .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
 
-        String token = jwtService.generateToken(usuario);
+        String token = jwtService.generarToken(usuario.getCorreo(), usuario.getRol());
 
-        return ResponseEntity.ok(new LoginResponse(token, usuario.getCorreo(), usuario.getRol().name()));
+        return ResponseEntity.ok(new LoginResponse(token));
     }
 
-    // Pantalla: registro.html
+    // registro.html
     @PostMapping("/usuarios")
     public ResponseEntity<LoginResponse> registrar(@Valid @RequestBody RegistroRequest request) {
         if (usuarioRepository.existsByCorreo(request.getCorreo())) {
@@ -51,14 +51,14 @@ public class AuthRestController {
         }
 
         Cliente nuevoCliente = new Cliente();
-        nuevoCliente.setNombreCompleto(request.getNombre());
+        nuevoCliente.setNombreCompleto(request.getNombreCompleto());
         nuevoCliente.setCorreo(request.getCorreo());
-        nuevoCliente.setContrasenia(passwordEncoder.encode(request.getPassword()));
+        nuevoCliente.setContrasenia(passwordEncoder.encode(request.getContrasenia()));
+        nuevoCliente.setRol("CLIENTE");
 
-        Usuario guardado = usuarioRepository.save(nuevoCliente);
-        String token = jwtService.generateToken(guardado);
+        Cliente guardado = clienteRepository.save(nuevoCliente);
+        String token = jwtService.generarToken(guardado.getCorreo(), guardado.getRol());
 
-        return ResponseEntity.status(HttpStatus.CREATED)
-                .body(new LoginResponse(token, guardado.getCorreo(), "CLIENTE"));
+        return ResponseEntity.status(HttpStatus.CREATED).body(new LoginResponse(token));
     }
 }

@@ -27,4 +27,7 @@ public class Usuario {
 
     @Column(nullable = false)
     private String contrasenia;
+
+    @Column(nullable = false)
+    private String rol;
 }
