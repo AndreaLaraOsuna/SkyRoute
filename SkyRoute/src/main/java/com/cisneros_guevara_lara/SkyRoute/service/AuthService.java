@@ -10,6 +10,7 @@ import com.cisneros_guevara_lara.SkyRoute.repository.UsuarioRepository;
 import com.cisneros_guevara_lara.SkyRoute.security.JwtService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -31,7 +32,7 @@ public class AuthService {
         );
 
         Usuario usuario = usuarioRepository.findByCorreo(request.getCorreo())
-                .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
+                .orElseThrow(() -> new BadCredentialsException("Correo o contraseña incorrectos"));
 
         String token = jwtService.generarToken(usuario.getCorreo(), usuario.getRol());
         return new LoginResponse(token);
@@ -39,8 +40,11 @@ public class AuthService {
 
     @Transactional
     public LoginResponse registrar(RegistroRequest request) {
+        if (!request.getContrasenia().equals(request.getConfirmarContrasenia())) {
+            throw new IllegalArgumentException("Las contraseñas no coinciden");
+        }
         if (usuarioRepository.existsByCorreo(request.getCorreo())) {
-            throw new RuntimeException("El correo ya está registrado");
+            throw new IllegalStateException("El correo ya está registrado");
         }
 
         Cliente nuevoCliente = new Cliente();

@@ -53,6 +53,7 @@ public class SkyRouteService {
         cliente.setCorreo(correo);
         cliente.setTelefono(telefono);
         cliente.setContrasenia(passwordEncoder.encode(contrasenia));
+        cliente.setRol("CLIENTE");
         return usuarioRepository.save(cliente);
     }
 
@@ -237,13 +238,18 @@ public class SkyRouteService {
                                                 List<String> nacionalidades,
                                                 List<String> asientos,
                                                 MetodoPago metodoPago) {
+
         Cliente cliente = (Cliente) buscarUsuarioPorCorreo(correoCliente);
         Vuelo vuelo = obtenerVueloPorId(vueloId);
+
+        if (bloqueoRepository.existsByVueloId(vueloId)) {
+            throw new IllegalStateException("Este vuelo fue bloqueado y ya no admite reservas.");
+        }
 
         List<String> ocupados = obtenerAsientosOcupados(vueloId);
         for (String asiento : asientos) {
             if (ocupados.contains(asiento)) {
-                throw new IllegalArgumentException("El asiento " + asiento + " ya fue ocupado.");
+                throw new IllegalStateException("El asiento " + asiento + " ya fue ocupado.");
             }
         }
 

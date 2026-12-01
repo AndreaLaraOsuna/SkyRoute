@@ -1,7 +1,9 @@
 package com.cisneros_guevara_lara.SkyRoute.service;
 
 import com.cisneros_guevara_lara.SkyRoute.dto.api.VueloResponse;
+import com.cisneros_guevara_lara.SkyRoute.exception.RecursoNoEncontradoException;
 import com.cisneros_guevara_lara.SkyRoute.model.Vuelo;
+import com.cisneros_guevara_lara.SkyRoute.repository.BloqueoRepository;
 import com.cisneros_guevara_lara.SkyRoute.repository.VueloRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -14,39 +16,32 @@ import java.util.List;
 @RequiredArgsConstructor
 public class VueloService {
     private final VueloRepository vueloRepository;
+    private final BloqueoRepository bloqueoRepository;
+    private final SkyRouteService skyRouteService;
 
     @Transactional(readOnly = true)
     public List<VueloResponse> listarVuelos(String origen, String destino, LocalDate fecha) {
-        return vueloRepository.findAll().stream()
-                .filter(v -> origen == null || origen.isBlank() ||
-                        v.getRuta().getOrigen().equalsIgnoreCase(origen))
-                .filter(v -> destino == null || destino.isBlank() ||
-                        v.getRuta().getDestino().equalsIgnoreCase(destino))
-                .filter(v -> fecha == null ||
-                        v.getFecha().equals(fecha))
-                .map(this::mapearAVueloResponse)
+        LocalDate hoy = LocalDate.now();
+        return skyRouteService.buscarVuelos(origen, destino, fecha).stream()
+                .filter(v -> !v.getFecha().isBefore(hoy))
+                .filter(v -> !bloqueoRepository.existsByVueloId(v.getId()))
+                .map(VueloResponse::de)
                 .toList();
     }
 
     @Transactional(readOnly = true)
     public VueloResponse obtenerPorId(Long id) {
-        Vuelo vuelo = vueloRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Vuelo no encontrado con id: " + id));
-
-        return mapearAVueloResponse(vuelo);
+        return VueloResponse.de(buscar(id));
     }
 
-    private VueloResponse mapearAVueloResponse(Vuelo vuelo) {
-        VueloResponse dto = new VueloResponse();
-        dto.setId(vuelo.getId());
-        dto.setOrigen(vuelo.getRuta().getOrigen());
-        dto.setDestino(vuelo.getRuta().getDestino());
-        dto.setHoraSalida(vuelo.getHoraSalida());
-        dto.setFecha(vuelo.getFecha());
-        dto.setCodigoRuta(vuelo.getRuta().getCodigo());
-        dto.setDuracionMinutos(vuelo.getRuta().getDuracionMinutos());
-        dto.setTarifa(vuelo.getRuta().getTarifa());
-        dto.setAsientos(vuelo.getAvion().getAsientos());
-        return dto;
+    @Transactional(readOnly = true)
+    public List<String> asientosOcupados(Long id) {
+        buscar(id);
+        return skyRouteService.obtenerAsientosOcupados(id);
+    }
+
+    private Vuelo buscar(Long id) {
+        return vueloRepository.findById(id)
+                .orElseThrow(() -> new RecursoNoEncontradoException("Vuelo no encontrado con id: " + id));
     }
 }
