@@ -30,7 +30,7 @@ public class ReservacionResponse {
         return new ReservacionResponse(r.getId(), r.getFolio(), r.getEstado(), r.getFechaCreacion(), r.getMetodoPago(),
                 r.getSubtotal(), r.getImpuestos(), r.getTotal(), VueloResponse.de(r.getVuelo()),
                 r.getPasajeros().stream()
-                        .map(p -> new PasajeroResponse(p.getNombreCompleto(), p.getNacionalidad(), p.getAsiento()))
+                        .map(p -> new PasajeroResponse(p.getId(), p.getNombreCompleto(), p.getNacionalidad(), p.getAsiento()))
                         .toList());
     }
 }
