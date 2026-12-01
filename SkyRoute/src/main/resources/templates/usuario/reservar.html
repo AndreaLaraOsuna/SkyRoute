@@ -1,13 +1,13 @@
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
 
-<head th:replace="~{fragments/base :: head('Datos del pasajero')}"></head>
+<head th:replace="~{usuario/fragments/base :: head('Datos del pasajero')}"></head>
 
 <body>
 
 <section class="hero hero-con-resumen">
     <th:block th:with="urlRegresar=@{/vuelos}">
-        <header th:replace="~{fragments/base :: header('inicio')}"></header>
+        <header th:replace="~{usuario/fragments/base :: header('inicio')}"></header>
     </th:block>
 
     <div class="hero-contenido">
@@ -69,8 +69,8 @@
     </form>
 </main>
 
-<th:block th:replace="~{fragments/base :: sidebar('inicio')}"></th:block>
-<footer th:replace="~{fragments/base :: footer}"></footer>
+<th:block th:replace="~{usuario/fragments/base :: sidebar('inicio')}"></th:block>
+<footer th:replace="~{usuario/fragments/base :: footer}"></footer>
 
 </body>
 </html>

@@ -1,13 +1,13 @@
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
 
-<head th:replace="~{fragments/base :: head('Mis Reservas')}"></head>
+<head th:replace="~{usuario/fragments/base :: head('Mis Reservas')}"></head>
 
 <body>
 
 <section class="hero hero-mis-reservas hero-corto">
     <th:block th:with="urlRegresar=@{/inicio}">
-        <header th:replace="~{fragments/base :: header('reservas')}"></header>
+        <header th:replace="~{usuario/fragments/base :: header('reservas')}"></header>
     </th:block>
 
     <div class="hero-contenido">
@@ -111,7 +111,7 @@
     </div>
 </div>
 
-<th:block th:replace="~{fragments/base :: sidebar('reservas')}"></th:block>
+<th:block th:replace="~{usuario/fragments/base :: sidebar('reservas')}"></th:block>
 
 <script th:src="@{/js/script.js}"></script>
 <script>
@@ -129,7 +129,7 @@
     }
 </script>
 
-<footer th:replace="~{fragments/base :: footer}"></footer>
+<footer th:replace="~{usuario/fragments/base :: footer}"></footer>
 
 </body>
 </html>

@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
 
-<head th:replace="~{fragments/base :: head('Reserva confirmada')}"></head>
+<head th:replace="~{usuario/fragments/base :: head('Reserva confirmada')}"></head>
 
 <body>
 
 <section class="hero hero-con-resumen">
-    <header th:replace="~{fragments/base :: header('inicio')}"></header>
+    <header th:replace="~{usuario/fragments/base :: header('inicio')}"></header>
     <div class="hero-contenido">
         <h1 class="hero-titulo">Reservación</h1>
     </div>
@@ -23,8 +23,8 @@
     </div>
 </div>
 
-<th:block th:replace="~{fragments/base :: sidebar('inicio')}"></th:block>
-<footer th:replace="~{fragments/base :: footer}"></footer>
+<th:block th:replace="~{usuario/fragments/base :: sidebar('inicio')}"></th:block>
+<footer th:replace="~{usuario/fragments/base :: footer}"></footer>
 
 </body>
 </html>
