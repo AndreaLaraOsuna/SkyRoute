@@ -1,0 +1,547 @@
+{
+  "info": {
+    "_postman_id": "94ebff2f-0d2d-4233-9af7-bf7fc960e124",
+    "name": "SkyRoute - API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "57798408",
+    "_collection_link": "https://go.postman.co/collection/57798408-94ebff2f-0d2d-4233-9af7-bf7fc960e124?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Iniciar Sesión",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.environment.set(\"token\", pm.response.json().token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"correo\": \"{{correoCliente}}\",\r\n  \"contrasenia\": \"{{contraseniaCliente}}\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/sesiones",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "sesiones"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Registrar cliente",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"nombreCompleto\": \"Cliente Postman\",\r\n  \"correo\": \"postman{{$timestamp}}@skyroute.com\",\r\n  \"telefono\": \"6449998877\",\r\n  \"contrasenia\": \"123456\",\r\n  \"confirmarContrasenia\": \"123456\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/usuarios",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "usuarios"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Login con credenciales incorrectas (401)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"correo\": \"{{correoCliente}}\",\r\n  \"contrasenia\": \"incorrecta\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/sesiones",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "sesiones"
+              ]
+            }
+          },
+          "response": []
+        }
+      ],
+      "auth": {
+        "type": "noauth"
+      }
+    },
+    {
+      "name": "Rutas",
+      "item": [
+        {
+          "name": "Listar orígenes",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/rutas/origenes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "rutas",
+                "origenes"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Listar destinos",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/rutas/destinos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "rutas",
+                "destinos"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Destinos populares",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/rutas/destinos-populares",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "rutas",
+                "destinos-populares"
+              ]
+            }
+          },
+          "response": []
+        }
+      ],
+      "auth": {
+        "type": "noauth"
+      }
+    },
+    {
+      "name": "Vuelos",
+      "item": [
+        {
+          "name": "Buscar vuelos",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const vuelos = pm.response.json();",
+                  "if (vuelos.length > 0) {",
+                  "    pm.environment.set(\"vueloId\", vuelos[0].id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/vuelos?origen=MEX&destino=MTY",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "vuelos"
+              ],
+              "query": [
+                {
+                  "key": "origen",
+                  "value": "MEX"
+                },
+                {
+                  "key": "destino",
+                  "value": "MTY"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Detalle de vuelo",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/vuelos/{{vueloId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "vuelos",
+                "{{vueloId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Asientos ocupados",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/vuelos/{{vueloId}}/asientos-ocupados",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "vuelos",
+                "{{vueloId}}",
+                "asientos-ocupados"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Vuelo inexistente (404)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/vuelos/999999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "vuelos",
+                "999999"
+              ]
+            }
+          },
+          "response": []
+        }
+      ],
+      "auth": {
+        "type": "noauth"
+      }
+    },
+    {
+      "name": "Reservaciones",
+      "item": [
+        {
+          "name": "Crear reservación",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const letras = [\"A\", \"B\", \"C\", \"D\", \"E\", \"F\"];",
+                  "const fila = Math.floor(Math.random() * 30) + 1;",
+                  "const i = Math.floor(Math.random() * 5);",
+                  "pm.variables.set(\"asiento1\", fila + letras[i]);",
+                  "pm.variables.set(\"asiento2\", fila + letras[i + 1]);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.environment.set(\"reservacionId\", pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"vueloId\": {{vueloId}},\r\n  \"metodoPago\": \"TARJETA\",\r\n  \"pasajeros\": [\r\n    {\r\n      \"nombreCompleto\": \"Ana López\",\r\n      \"fechaNacimiento\": \"1998-04-12\",\r\n      \"nacionalidad\": \"Mexicana\",\r\n      \"asiento\": \"{{asiento1}}\"\r\n    },\r\n    {\r\n      \"nombreCompleto\": \"Luis López\",\r\n      \"fechaNacimiento\": \"2000-09-30\",\r\n      \"nacionalidad\": \"Mexicana\",\r\n      \"asiento\": \"{{asiento2}}\"\r\n    }\r\n  ]\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/reservaciones",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reservaciones"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Crear reservación para cancelar",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const letras = [\"A\", \"B\", \"C\", \"D\", \"E\", \"F\"];",
+                  "const fila = Math.floor(Math.random() * 30) + 1;",
+                  "const i = Math.floor(Math.random() * 5);",
+                  "pm.variables.set(\"asiento1\", fila + letras[i]);",
+                  "pm.variables.set(\"asiento2\", fila + letras[i + 1]);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.environment.set(\"reservacionCancelarId\", pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"vueloId\": {{vueloId}},\r\n  \"metodoPago\": \"TARJETA\",\r\n  \"pasajeros\": [\r\n    {\r\n      \"nombreCompleto\": \"Ana López\",\r\n      \"fechaNacimiento\": \"1998-04-12\",\r\n      \"nacionalidad\": \"Mexicana\",\r\n      \"asiento\": \"{{asiento1}}\"\r\n    },\r\n    {\r\n      \"nombreCompleto\": \"Luis López\",\r\n      \"fechaNacimiento\": \"2000-09-30\",\r\n      \"nacionalidad\": \"Mexicana\",\r\n      \"asiento\": \"{{asiento2}}\"\r\n    }\r\n  ]\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/reservaciones",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reservaciones"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Mis reservaciones",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/reservaciones",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reservaciones"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Detalle de reservacion",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/reservaciones/{{reservacionId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reservaciones",
+                "{{reservacionId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Hacer check-in",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"estado\": \"CONFIRMADA\" }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/reservaciones/{{reservacionId}}/estado",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reservaciones",
+                "{{reservacionId}}",
+                "estado"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Cancelar reservación",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"estado\": \"CANCELADA\" }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/reservaciones/{{reservacionCancelarId}}/estado",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reservaciones",
+                "{{reservacionCancelarId}}",
+                "estado"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Crear reservación con datos inválidos (400)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"vueloId\": null, \"metodoPago\": \"TARJETA\", \"pasajeros\": [] }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/reservaciones",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reservaciones"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Mis reservaciones sin token (401)",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/reservaciones",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reservaciones"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  }
+}
