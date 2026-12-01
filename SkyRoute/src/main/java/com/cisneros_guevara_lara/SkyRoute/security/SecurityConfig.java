@@ -6,6 +6,8 @@ import com.cisneros_guevara_lara.SkyRoute.repository.UsuarioRepository;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
@@ -32,7 +34,7 @@ public class SecurityConfig {
                                               UserDetailsService userDetailsService) throws Exception {
         http
                 .securityMatcher("/api/**")
-                .csrf(csrf -> csrf.disable())                 // la API no usa cookies, usa token
+                .csrf(csrf -> csrf.disable())
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .formLogin(form -> form.disable())
                 .httpBasic(basic -> basic.disable())
@@ -40,17 +42,15 @@ public class SecurityConfig {
                         // Públicos
                         .requestMatchers(HttpMethod.POST, "/api/auth/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/rutas/**").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/vuelos").permitAll()
-                        // Todo lo demás: JWT de un cliente
+                        .requestMatchers(HttpMethod.GET, "/api/vuelos/**").permitAll()
+                        // Todo lo demás (ej. /api/reservaciones/**): JWT de un cliente
                         .anyRequest().hasRole("CLIENTE")
                 )
                 .exceptionHandling(ex -> ex
-                        // Sin token / token inválido o expirado -> 401 en JSON
                         .authenticationEntryPoint((request, response, e) ->
-                                escribirError(response, 401, "Debes iniciar sesión: falta el token o no es válido"))
-                        // Con token pero sin permiso -> 403 en JSON
+                                escribirError(request, response, 401, "Debes iniciar sesión: falta el token o no es válido"))
                         .accessDeniedHandler((request, response, e) ->
-                                escribirError(response, 403, "No tienes permiso para acceder a este recurso"))
+                                escribirError(request, response, 403, "No tienes permiso para acceder a este recurso"))
                 )
                 .addFilterBefore(new JwtAuthFilter(jwtService, userDetailsService),
                         UsernamePasswordAuthenticationFilter.class);
@@ -58,12 +58,15 @@ public class SecurityConfig {
         return http.build();
     }
 
-    private static void escribirError(jakarta.servlet.http.HttpServletResponse response,
+    private static void escribirError(jakarta.servlet.http.HttpServletRequest request,
+                                      jakarta.servlet.http.HttpServletResponse response,
                                       int status, String mensaje) throws java.io.IOException {
         response.setStatus(status);
         response.setContentType("application/json;charset=UTF-8");
-        response.getWriter().write("{\"mensaje\":\"" + mensaje + "\",\"detalles\":[],\"fecha\":\""
-                + java.time.LocalDateTime.now() + "\"}");
+        response.getWriter().write(String.format(
+                "{\"fecha\":\"%s\",\"estado\":\"%d\",\"mensaje\":\"%s\",\"detalles\":[],\"uri\":\"%s\"}",
+                java.time.LocalDateTime.now(), status, mensaje, request.getRequestURI()
+        ));
     }
 
     @Bean
@@ -172,4 +175,10 @@ public class SecurityConfig {
                     .build();
         };
     }
+
+    @Bean
+    public AuthenticationManager authenticationManager(AuthenticationConfiguration config) throws Exception {
+        return config.getAuthenticationManager();
+    }
+
 }
