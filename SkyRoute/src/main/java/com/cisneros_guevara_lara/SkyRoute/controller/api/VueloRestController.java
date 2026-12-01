@@ -16,6 +16,7 @@ import java.util.List;
 public class VueloRestController {
     private final VueloService vueloService;
 
+    // vuelos.html -> resultados de la búsqueda de inicio.html
     // Ejemplo: GET /api/vuelos?origen=MEX&destino=MTY&fecha=2026-12-15
     @GetMapping
     public ResponseEntity<List<VueloResponse>> listarVuelos(
@@ -26,9 +27,16 @@ public class VueloRestController {
         return ResponseEntity.ok(vueloService.listarVuelos(origen, destino, fecha));
     }
 
-    // Detalle de un vuelo seleccionado
+    // reservar.html -> resumen del vuelo seleccionado
     @GetMapping("/{id}")
     public ResponseEntity<VueloResponse> obtenerPorId(@PathVariable Long id) {
         return ResponseEntity.ok(vueloService.obtenerPorId(id));
+    }
+
+    // asientos.html -> mapa de asientos (marca los ocupados como no seleccionables)
+    // Ejemplo respuesta: ["1A", "3C", "7F"]
+    @GetMapping("/{id}/asientos-ocupados")
+    public ResponseEntity<List<String>> obtenerAsientosOcupados(@PathVariable Long id) {
+        return ResponseEntity.ok(vueloService.asientosOcupados(id));
     }
 }

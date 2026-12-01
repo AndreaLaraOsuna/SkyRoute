@@ -21,13 +21,4 @@ public class ReservacionRequest {
     @Valid
     private List<PasajeroRequest> pasajeros;
 
-    @NotNull(message = "La reservación debe contar con un subtotal")
-    private Double subtotal;
-
-    private Double cargoEquipaje;
-
-    private Double impuestos;
-
-    @NotNull(message = "La reservación debe contar con un total")
-    private Double total;
 }
