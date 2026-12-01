@@ -10,7 +10,9 @@ import java.util.List;
 @AllArgsConstructor
 public class ErrorDTO {
 
+    private LocalDateTime fecha;
+    private String estado;
     private String mensaje;
     private List<String> detalles;
-    private LocalDateTime fecha;
+    private String uri;
 }
