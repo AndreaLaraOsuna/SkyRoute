@@ -38,7 +38,7 @@ public class SecurityConfig {
                 .httpBasic(basic -> basic.disable())
                 .authorizeHttpRequests(auth -> auth
                         // Públicos
-                        .requestMatchers(HttpMethod.POST, "/api/auth/login", "/api/auth/registro").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/auth/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/rutas/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/vuelos").permitAll()
                         // Todo lo demás: JWT de un cliente

@@ -3,12 +3,14 @@ package com.cisneros_guevara_lara.SkyRoute.dto.api;
 import com.cisneros_guevara_lara.SkyRoute.model.Vuelo;
 import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
 
 @Data
 @AllArgsConstructor
+@NoArgsConstructor
 public class VueloResponse {
 
     private Long id;

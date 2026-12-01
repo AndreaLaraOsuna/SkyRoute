@@ -7,6 +7,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface ClienteRepository extends JpaRepository<Cliente, Long> {
@@ -20,4 +21,6 @@ public interface ClienteRepository extends JpaRepository<Cliente, Long> {
        ORDER BY c.nombreCompleto ASC
        """)
     List<Cliente> buscarPorNombreOTelefono(@Param("q") String q);
+
+    Optional<Cliente> findByCorreo(String correo);
 }
