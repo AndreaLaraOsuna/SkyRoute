@@ -1,7 +1,7 @@
 package com.cisneros_guevara_lara.SkyRoute.controller.api;
 
+import com.cisneros_guevara_lara.SkyRoute.dto.api.ActualizarPerfilRequest;
 import com.cisneros_guevara_lara.SkyRoute.dto.api.PerfilClienteResponse;
-import com.cisneros_guevara_lara.SkyRoute.service.AdminClienteService;
 import com.cisneros_guevara_lara.SkyRoute.service.ClienteService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;

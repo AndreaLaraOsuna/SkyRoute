@@ -45,7 +45,7 @@ async function apiFetch(endpoint, options = {}) {
         headers
     });
 
-    if (respuesta.status === 401) {
+    if (respuesta.status === 401 && token) {
         cerrarSesion();
         throw new Error("Sesión expirada. Inicia sesión nuevamente.");
     }

@@ -84,7 +84,8 @@ document.addEventListener("DOMContentLoaded", () => {
                     nombreCompleto: document.getElementById("reg-nombre").value.trim(),
                     correo: document.getElementById("reg-correo").value.trim(),
                     telefono: document.getElementById("reg-telefono").value.trim(),
-                    contrasenia: contrasenia
+                    contrasenia: contrasenia,
+                    confirmarContrasenia: confirmar
                 };
 
                 const data = await apiFetch("/auth/usuarios", {

@@ -1,7 +1,8 @@
 package com.cisneros_guevara_lara.SkyRoute.service;
 
-import com.cisneros_guevara_lara.SkyRoute.controller.api.ActualizarPerfilRequest;
+import com.cisneros_guevara_lara.SkyRoute.dto.api.ActualizarPerfilRequest;
 import com.cisneros_guevara_lara.SkyRoute.dto.api.PerfilClienteResponse;
+import com.cisneros_guevara_lara.SkyRoute.exception.RecursoNoEncontradoException;
 import com.cisneros_guevara_lara.SkyRoute.model.Cliente;
 import com.cisneros_guevara_lara.SkyRoute.repository.ClienteRepository;
 import lombok.RequiredArgsConstructor;
@@ -16,7 +17,7 @@ public class ClienteService {
     @Transactional(readOnly = true)
     public PerfilClienteResponse obtenerPerfil(String correo) {
         Cliente cliente = clienteRepository.findByCorreo(correo)
-                .orElseThrow(() -> new RuntimeException("Cliente no encontrado"));
+                .orElseThrow(() -> new RecursoNoEncontradoException("Cliente no encontrado"));
 
         return mapearAPerfilResponse(cliente);
     }
@@ -24,7 +25,7 @@ public class ClienteService {
     @Transactional
     public PerfilClienteResponse actualizarPerfil(String correo, ActualizarPerfilRequest request) {
         Cliente cliente = clienteRepository.findByCorreo(correo)
-                .orElseThrow(() -> new RuntimeException("Cliente no encontrado"));
+                .orElseThrow(() -> new RecursoNoEncontradoException("Cliente no encontrado"));
 
         cliente.setNombreCompleto(request.getNombreCompleto().trim());
         cliente.setTelefono(request.getTelefono().trim());

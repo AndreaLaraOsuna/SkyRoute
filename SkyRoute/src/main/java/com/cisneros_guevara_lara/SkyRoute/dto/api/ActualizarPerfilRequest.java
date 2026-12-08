@@ -1,4 +1,4 @@
-package com.cisneros_guevara_lara.SkyRoute.controller.api;
+package com.cisneros_guevara_lara.SkyRoute.dto.api;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;

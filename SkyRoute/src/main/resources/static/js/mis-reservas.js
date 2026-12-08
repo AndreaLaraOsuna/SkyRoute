@@ -88,7 +88,7 @@ async function cargarReservaciones() {
                 .map(p => `<p class="reserva-detalle">${p.nombreCompleto} - Asiento ${p.asiento}</p>`)
                 .join("");
 
-            const puedeGestionar = res.estado === "CONFIRMADA" || res.estado === "PENDIENTE";
+            const puedeGestionar = res.estado === "PENDIENTE";
 
             return `
                 <article class="tarjeta-reserva">
