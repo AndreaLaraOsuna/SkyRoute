@@ -1,4 +1,5 @@
-const API_BASE = "http://localhost:8080/api";
+// La URL de la API sale de js/config.js; si no existe, se usa la local por defecto
+const API_BASE = (window.SKYROUTE_CONFIG && window.SKYROUTE_CONFIG.apiBase) || "http://localhost:8080/api";
 
 function getToken() {
     return localStorage.getItem("skyroute_token");

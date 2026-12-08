@@ -9,6 +9,7 @@ import com.cisneros_guevara_lara.SkyRoute.model.Cliente;
 import com.cisneros_guevara_lara.SkyRoute.repository.ClienteRepository;
 import com.cisneros_guevara_lara.SkyRoute.model.enums.EstadoReservacion;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.Arrays;
 
 import java.util.List;
@@ -19,6 +20,7 @@ public class AdminReservacionService {
 
     private final ReservacionRepository reservacionRepository;
     private final ClienteRepository clienteRepository;
+    private final SkyRouteService skyRouteService;
 
     @Transactional(readOnly = true)
     public List<Reservacion> listarReservaciones(String q,
@@ -61,25 +63,20 @@ public class AdminReservacionService {
                 .orElseThrow(() -> new IllegalArgumentException("La reservación no existe."));
     }
 
-    // Check in: solo una reservación PENDIENTE puede pasar a CONFIRMADA
+    // Check in: PENDIENTE -> CONFIRMADA, desde 3 días antes del vuelo (mismas reglas que el storefront)
     @Transactional
     public void hacerCheckIn(Long id) {
         Reservacion reservacion = obtenerReservacion(id);
-        if (reservacion.getEstado() != EstadoReservacion.PENDIENTE) {
-            throw new IllegalStateException("Solo se puede hacer check in a reservaciones pendientes.");
-        }
+        skyRouteService.validarCheckIn(reservacion, LocalDateTime.now());
         reservacion.setEstado(EstadoReservacion.CONFIRMADA);
         reservacionRepository.save(reservacion);
     }
 
-    // Cancelar: solo si está PENDIENTE o CONFIRMADA (no una ya cancelada o completada)
+    // Cancelar: solo PENDIENTE, es decir, antes del check-in
     @Transactional
     public void cancelar(Long id) {
         Reservacion reservacion = obtenerReservacion(id);
-        EstadoReservacion estado = reservacion.getEstado();
-        if (reservacion.getEstado() != EstadoReservacion.PENDIENTE) {
-            throw new IllegalStateException("Solo se pueden cancelar reservaciones pendientes.");
-        }
+        skyRouteService.validarCancelacion(reservacion);
         reservacion.setEstado(EstadoReservacion.CANCELADA);
         reservacionRepository.save(reservacion);
     }

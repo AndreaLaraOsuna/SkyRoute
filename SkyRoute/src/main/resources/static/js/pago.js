@@ -61,13 +61,11 @@ document.addEventListener("DOMContentLoaded", async () => {
                 body: JSON.stringify(payload)
             });
 
-            // Limpiar flujo en curso y guardar el folio confirmado
+            // Limpiar flujo en curso; la confirmación consulta la reservación a la API por su id
             sessionStorage.removeItem("skyroute_reserva_en_curso");
-            sessionStorage.setItem("skyroute_ultima_confirmada", JSON.stringify(creada));
-
-            window.location.href = "reserva-confirmada.html";
+            window.location.href = `reserva-confirmada.html?id=${encodeURIComponent(creada.id)}`;
         } catch (error) {
-            alert("No se pudo confirmar la reservación: " + error.message);
+            mostrarError(error.message, "No se pudo confirmar la reservación");
             btn.disabled = false;
             btn.textContent = "Confirmar reservación";
         }

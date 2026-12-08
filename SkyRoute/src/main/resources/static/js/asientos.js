@@ -17,7 +17,8 @@ document.addEventListener("DOMContentLoaded", async () => {
         `Selecciona ${maxAsientos} ${maxAsientos > 1 ? "asientos" : "asiento"}`;
 
     const cuadriculaEl = document.getElementById("mapa-cuadricula");
-    const totalFilas = vuelo.asientos && vuelo.asientos >= 12 ? Math.floor(vuelo.asientos / 6) : 12;
+    // 6 asientos por fila (A-F): misma regla con la que el backend valida los asientos
+    const totalFilas = Math.max(1, Math.floor((vuelo.asientos || 0) / 6));
 
     try {
         const ocupados = await apiFetch(`/vuelos/${vuelo.id}/asientos-ocupados`);
@@ -79,7 +80,11 @@ document.addEventListener("DOMContentLoaded", async () => {
                     });
                 } else if (seleccionados.length > maxAsientos) {
                     this.checked = false;
-                    alert(`Solo puedes seleccionar ${maxAsientos} asiento(s) para esta reservación.`);
+                    mostrarAviso({
+                        titulo: "Límite de asientos",
+                        mensaje: `Solo puedes seleccionar ${maxAsientos} asiento(s) para esta reservación.`,
+                        tipo: "info"
+                    });
                 }
             });
         });
@@ -91,7 +96,11 @@ document.addEventListener("DOMContentLoaded", async () => {
                 .map(cb => cb.value);
 
             if (seleccionados.length !== maxAsientos) {
-                alert(`Por favor selecciona ${maxAsientos} asiento(s) antes de continuar.`);
+                mostrarAviso({
+                    titulo: "Faltan asientos",
+                    mensaje: `Selecciona ${maxAsientos} asiento(s) antes de continuar. Llevas ${seleccionados.length}.`,
+                    tipo: "info"
+                });
                 return;
             }
 

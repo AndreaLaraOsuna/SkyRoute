@@ -28,11 +28,18 @@ public class ReservacionResponse {
     private VueloResponse vuelo;
     private List<PasajeroResponse> pasajeros;
 
-    public static ReservacionResponse de(Reservacion r) {
+    // Reglas calculadas en el servidor (SkyRouteService) para que el storefront solo muestre los botones válidos
+    private boolean puedeHacerCheckIn;
+    private boolean puedeCancelar;
+    private LocalDateTime aperturaCheckIn;
+
+    public static ReservacionResponse de(Reservacion r, boolean puedeHacerCheckIn, boolean puedeCancelar,
+                                         LocalDateTime aperturaCheckIn) {
         return new ReservacionResponse(r.getId(), r.getFolio(), r.getEstado(), r.getFechaCreacion(), r.getMetodoPago(),
                 r.getSubtotal(), r.getImpuestos(), r.getTotal(), r.getCargoEquipaje(), VueloResponse.de(r.getVuelo()),
                 r.getPasajeros().stream()
                         .map(p -> new PasajeroResponse(p.getId(), p.getNombreCompleto(), p.getNacionalidad(), p.getAsiento()))
-                        .toList());
+                        .toList(),
+                puedeHacerCheckIn, puedeCancelar, aperturaCheckIn);
     }
 }

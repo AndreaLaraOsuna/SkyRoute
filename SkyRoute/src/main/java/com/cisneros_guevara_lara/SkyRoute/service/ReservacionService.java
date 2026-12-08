@@ -14,6 +14,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
 import java.util.HashSet;
 import java.util.List;
 
@@ -47,7 +48,7 @@ public class ReservacionService {
                 asientos,
                 request.getMetodoPago());
 
-        return ReservacionResponse.de(guardada);
+        return aResponse(guardada);
     }
 
     @Transactional(readOnly = true)
@@ -56,31 +57,32 @@ public class ReservacionService {
                 .orElseThrow(() -> new RecursoNoEncontradoException("Cliente no encontrado"));
 
         return reservacionRepository.findByClienteIdOrderByFechaCreacionDesc(cliente.getId()).stream()
-                .map(ReservacionResponse::de)
+                .map(this::aResponse)
                 .toList();
     }
 
     @Transactional(readOnly = true)
     public ReservacionResponse obtenerDetalle(Long id, String correoCliente) {
-        return ReservacionResponse.de(buscarPropia(id, correoCliente));
+        return aResponse(buscarPropia(id, correoCliente));
     }
 
     // mis-reservas.html -> botones "Check-in" (CONFIRMADA) y "Cancelar" (CANCELADA)
-    // Misma regla que el panel admin: solo se modifica una reservación PENDIENTE.
+    // Las reglas (ventana de 3 días, no cancelar después del check-in) están en SkyRouteService.
     @Transactional
     public ReservacionResponse cambiarEstado(Long id, String correoCliente, EstadoReservacion nuevoEstado) {
         Reservacion reservacion = buscarPropia(id, correoCliente);
+        LocalDateTime ahora = LocalDateTime.now();
 
-        if (nuevoEstado != EstadoReservacion.CONFIRMADA && nuevoEstado != EstadoReservacion.CANCELADA) {
+        if (nuevoEstado == EstadoReservacion.CONFIRMADA) {
+            skyRouteService.validarCheckIn(reservacion, ahora);
+        } else if (nuevoEstado == EstadoReservacion.CANCELADA) {
+            skyRouteService.validarCancelacion(reservacion);
+        } else {
             throw new IllegalArgumentException("Solo puedes cambiar el estado a CONFIRMADA (check-in) o CANCELADA");
-        }
-        if (reservacion.getEstado() != EstadoReservacion.PENDIENTE) {
-            throw new IllegalStateException("La reservación está " + reservacion.getEstado()
-                    + "; solo se puede modificar una reservación PENDIENTE");
         }
 
         reservacion.setEstado(nuevoEstado);
-        return ReservacionResponse.de(reservacionRepository.save(reservacion));
+        return aResponse(reservacionRepository.save(reservacion));
     }
 
     // Si no existe o es de otro cliente responde 404 (así no se revela que existe)
@@ -91,5 +93,13 @@ public class ReservacionService {
             throw new RecursoNoEncontradoException("Reservación no encontrada");
         }
         return reservacion;
+    }
+
+    // Convierte a DTO con las acciones que el cliente puede hacer (check-in / cancelar)
+    private ReservacionResponse aResponse(Reservacion reservacion) {
+        return ReservacionResponse.de(reservacion,
+                skyRouteService.puedeHacerCheckIn(reservacion, LocalDateTime.now()),
+                skyRouteService.puedeCancelar(reservacion),
+                skyRouteService.aperturaCheckIn(reservacion));
     }
 }

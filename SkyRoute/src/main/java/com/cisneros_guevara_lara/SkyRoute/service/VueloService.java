@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
@@ -21,9 +22,10 @@ public class VueloService {
 
     @Transactional(readOnly = true)
     public List<VueloResponse> listarVuelos(String origen, String destino, LocalDate fecha) {
-        LocalDate hoy = LocalDate.now();
+        // Solo vuelos que todavía no salen (incluye la hora, no solo la fecha)
+        LocalDateTime ahora = LocalDateTime.now();
         return skyRouteService.buscarVuelos(origen, destino, fecha).stream()
-                .filter(v -> !v.getFecha().isBefore(hoy))
+                .filter(v -> !skyRouteService.vueloYaSalio(v, ahora))
                 .filter(v -> !bloqueoRepository.existsByVueloId(v.getId()))
                 .map(VueloResponse::de)
                 .toList();

@@ -1,19 +1,29 @@
 package com.cisneros_guevara_lara.SkyRoute.repository;
 
 import com.cisneros_guevara_lara.SkyRoute.model.Vuelo;
+import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 import java.time.LocalTime;
 
 @Repository
 public interface VueloRepository extends JpaRepository<Vuelo, Long> {
 
     List<Vuelo> findAllByOrderByFechaAscHoraSalidaAsc();
+
+    // Bloquea la fila del vuelo (SELECT ... FOR UPDATE) hasta que termine la transacción.
+    // Así dos reservaciones simultáneas del mismo vuelo se procesan una después de la otra
+    // y no pueden quedarse con el mismo asiento.
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT v FROM Vuelo v WHERE v.id = :id")
+    Optional<Vuelo> buscarParaReservar(@Param("id") Long id);
 
     @Query("""
             SELECT v FROM Vuelo v

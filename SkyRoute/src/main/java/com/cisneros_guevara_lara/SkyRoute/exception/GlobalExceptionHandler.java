@@ -2,6 +2,9 @@ package com.cisneros_guevara_lara.SkyRoute.exception;
 
 import com.cisneros_guevara_lara.SkyRoute.dto.api.ErrorDTO;
 import jakarta.servlet.http.HttpServletRequest;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -21,6 +24,7 @@ import java.util.List;
  * Manejo centralizado de errores paara que el cliente siempre recibe un ErrorDTO en JSON,
  * nunca un stacktrace.
  */
+@Slf4j
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
@@ -106,17 +110,28 @@ public class GlobalExceptionHandler {
         return construir(HttpStatus.CONFLICT, "Conflicto con el estado actual", List.of(mensajeDe(ex)), request);
     }
 
-    // 400 - cualquier otro error de negocio que no tenga handler propio
-    @ExceptionHandler(RuntimeException.class)
-    public ResponseEntity<ErrorDTO> handleRuntime(
-            RuntimeException ex, HttpServletRequest request) {
-        return construir(HttpStatus.BAD_REQUEST, "Solicitud inválida", List.of(mensajeDe(ex)), request);
+    // 401 - cualquier otro fallo de autenticación (cuenta deshabilitada, bloqueada...)
+    @ExceptionHandler(AuthenticationException.class)
+    public ResponseEntity<ErrorDTO> handleAutenticacion(
+            AuthenticationException ex, HttpServletRequest request) {
+        return construir(HttpStatus.UNAUTHORIZED, "No autorizado",
+                List.of("No se pudo iniciar sesión con esas credenciales"), request);
     }
 
-    // 500 - cualquier error inesperado
+    // 409 - la base de datos rechazó el cambio por una restricción (p. ej. dato duplicado)
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<ErrorDTO> handleIntegridad(
+            DataIntegrityViolationException ex, HttpServletRequest request) {
+        return construir(HttpStatus.CONFLICT, "Conflicto con el estado actual",
+                List.of("La operación entra en conflicto con datos existentes; intenta de nuevo"), request);
+    }
+
+    // 500 - cualquier error inesperado (incluye RuntimeException sin handler propio).
+    // Se registra en el log para poder depurarlo; al cliente no se le manda el stacktrace.
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorDTO> handleGeneral(
             Exception ex, HttpServletRequest request) {
+        log.error("Error inesperado en {} {}", request.getMethod(), request.getRequestURI(), ex);
         return construir(HttpStatus.INTERNAL_SERVER_ERROR, "Error interno del servidor",
                 List.of("Ocurrió un error inesperado al procesar la solicitud"), request);
     }

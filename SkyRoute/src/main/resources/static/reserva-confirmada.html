@@ -19,18 +19,25 @@
     <div class="modal-fondo modal-fondo-difuminado visible" role="dialog" aria-modal="true">
         <div class="modal modal-centrado">
             <img src="imgs/iconos/exito.svg" alt="" class="modal-icono">
-            <h2 class="modal-titulo">Reserva confirmada</h2>
+            <h2 class="modal-titulo" id="confirmada-titulo">Cargando reservación...</h2>
             <p id="confirmada-folio" class="modal-texto" style="display: none;"></p>
+            <div id="confirmada-datos" class="modal-datos" style="display: none; text-align: left;"></div>
+            <p id="confirmada-nota" class="modal-texto" style="display: none; margin-top: 12px;"></p>
 
-            <a href="inicio.html" class="boton boton-secundario boton-grande boton-bloque">Volver</a>
+            <div class="modal-acciones">
+                <a href="mis-reservas.html" class="boton boton-suave boton-grande">Mis Reservas</a>
+                <a href="inicio.html" class="boton boton-secundario boton-grande">Volver al inicio</a>
+            </div>
         </div>
     </div>
 
     <div id="app-sidebar"></div>
     <footer id="app-footer"></footer>
 
+    <script src="./js/config.js"></script>
     <script src="./js/api.js"></script>
     <script src="./js/layout.js"></script>
+    <script src="./js/modales.js"></script>
     <script src="./js/reserva-confirmada.js"></script>
 </body>
 </html>

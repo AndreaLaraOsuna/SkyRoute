@@ -1,5 +1,6 @@
 package com.cisneros_guevara_lara.SkyRoute.service;
 
+import com.cisneros_guevara_lara.SkyRoute.exception.RecursoNoEncontradoException;
 import com.cisneros_guevara_lara.SkyRoute.model.*;
 import com.cisneros_guevara_lara.SkyRoute.model.enums.EstadoReservacion;
 import com.cisneros_guevara_lara.SkyRoute.model.enums.MetodoPago;
@@ -86,12 +87,90 @@ public class SkyRouteService {
     @Transactional(readOnly = true)
     public Vuelo obtenerVueloPorId(Long vueloId) {
         return vueloRepository.findById(vueloId)
-                .orElseThrow(() -> new IllegalArgumentException("Vuelo no encontrado."));
+                .orElseThrow(() -> new RecursoNoEncontradoException("Vuelo no encontrado con id: " + vueloId));
     }
 
     @Transactional(readOnly = true)
     public List<String> obtenerAsientosOcupados(Long vueloId) {
         return reservacionRepository.obtenerAsientosOcupados(vueloId);
+    }
+
+    // Fecha y hora de salida juntas
+    public LocalDateTime salidaDelVuelo(Vuelo vuelo) {
+        return LocalDateTime.of(vuelo.getFecha(), vuelo.getHoraSalida());
+    }
+
+    public boolean vueloYaSalio(Vuelo vuelo, LocalDateTime ahora) {
+        return !ahora.isBefore(salidaDelVuelo(vuelo));
+    }
+
+    // ==================== REGLAS DE LA RESERVACIÓN ====================
+    // PENDIENTE  -> se crea así al confirmar el pago.
+    // CONFIRMADA -> al hacer check-in: desde 3 días antes de la salida y antes de que el vuelo salga.
+    // CANCELADA  -> solo desde PENDIENTE, es decir, antes de hacer check-in.
+    // Las usan la API del storefront (ReservacionService) y el panel admin (AdminReservacionService).
+
+    public static final int DIAS_ANTES_CHECKIN = 3;
+
+    private static final java.time.format.DateTimeFormatter FORMATO_FECHA_HORA =
+            java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy 'a las' HH:mm");
+
+    public LocalDateTime aperturaCheckIn(Reservacion reservacion) {
+        return salidaDelVuelo(reservacion.getVuelo()).minusDays(DIAS_ANTES_CHECKIN);
+    }
+
+    public boolean puedeHacerCheckIn(Reservacion reservacion, LocalDateTime ahora) {
+        return motivoNoCheckIn(reservacion, ahora) == null;
+    }
+
+    public boolean puedeCancelar(Reservacion reservacion) {
+        return motivoNoCancelacion(reservacion) == null;
+    }
+
+    /** Lanza IllegalStateException (409 en la API) si no se puede hacer check-in. */
+    public void validarCheckIn(Reservacion reservacion, LocalDateTime ahora) {
+        String motivo = motivoNoCheckIn(reservacion, ahora);
+        if (motivo != null) {
+            throw new IllegalStateException(motivo);
+        }
+    }
+
+    /** Lanza IllegalStateException (409 en la API) si no se puede cancelar. */
+    public void validarCancelacion(Reservacion reservacion) {
+        String motivo = motivoNoCancelacion(reservacion);
+        if (motivo != null) {
+            throw new IllegalStateException(motivo);
+        }
+    }
+
+    private String motivoNoCheckIn(Reservacion reservacion, LocalDateTime ahora) {
+        EstadoReservacion estado = reservacion.getEstado();
+        if (estado == EstadoReservacion.CONFIRMADA) {
+            return "Ya se hizo el check-in de esta reservación.";
+        }
+        if (estado != EstadoReservacion.PENDIENTE) {
+            return "La reservación está " + estado + "; solo se puede hacer check-in a una reservación PENDIENTE.";
+        }
+        if (vueloYaSalio(reservacion.getVuelo(), ahora)) {
+            return "El vuelo ya salió; no se puede hacer check-in.";
+        }
+        LocalDateTime apertura = aperturaCheckIn(reservacion);
+        if (ahora.isBefore(apertura)) {
+            return "El check-in se habilita " + DIAS_ANTES_CHECKIN + " días antes del vuelo (a partir del "
+                    + apertura.format(FORMATO_FECHA_HORA) + ").";
+        }
+        return null;
+    }
+
+    private String motivoNoCancelacion(Reservacion reservacion) {
+        EstadoReservacion estado = reservacion.getEstado();
+        if (estado == EstadoReservacion.CONFIRMADA) {
+            return "Ya se hizo el check-in; la reservación ya no se puede cancelar.";
+        }
+        if (estado != EstadoReservacion.PENDIENTE) {
+            return "La reservación está " + estado + "; solo se puede cancelar una reservación PENDIENTE.";
+        }
+        return null;
     }
 
     // ==================== RESERVACIONES ====================
@@ -240,11 +319,21 @@ public class SkyRouteService {
                                                 MetodoPago metodoPago) {
 
         Cliente cliente = (Cliente) buscarUsuarioPorCorreo(correoCliente);
-        Vuelo vuelo = obtenerVueloPorId(vueloId);
+        // Con bloqueo de fila: evita que dos reservaciones simultáneas tomen el mismo asiento
+        Vuelo vuelo = vueloRepository.buscarParaReservar(vueloId)
+                .orElseThrow(() -> new RecursoNoEncontradoException("Vuelo no encontrado con id: " + vueloId));
 
+        if (vueloYaSalio(vuelo, LocalDateTime.now())) {
+            throw new IllegalStateException("El vuelo ya salió; no admite reservaciones.");
+        }
         if (bloqueoRepository.existsByVueloId(vueloId)) {
             throw new IllegalStateException("Este vuelo fue bloqueado y ya no admite reservas.");
         }
+        if (nombres.size() != asientos.size() || nacimientos.size() != asientos.size()
+                || nacionalidades.size() != asientos.size()) {
+            throw new IllegalArgumentException("Cada pasajero debe tener nombre, fecha de nacimiento, nacionalidad y asiento.");
+        }
+        validarAsientosDelAvion(asientos, vuelo.getAvion().getAsientos());
 
         List<String> ocupados = obtenerAsientosOcupados(vueloId);
         for (String asiento : asientos) {
@@ -281,6 +370,27 @@ public class SkyRouteService {
         }
 
         return reservacionRepository.save(reservacion);
+    }
+
+    // Asientos con formato letra + fila (A1 ... F30), igual que el mapa de asientos.html:
+    // 6 asientos por fila (A-F), así que el avión tiene capacidad / 6 filas.
+    private static final java.util.regex.Pattern FORMATO_ASIENTO =
+            java.util.regex.Pattern.compile("^([A-F])([1-9][0-9]*)$");
+
+    private void validarAsientosDelAvion(List<String> asientos, int capacidadAvion) {
+        int filas = capacidadAvion / 6;
+        for (String asiento : asientos) {
+            java.util.regex.Matcher m = FORMATO_ASIENTO.matcher(asiento == null ? "" : asiento);
+            if (!m.matches()) {
+                throw new IllegalArgumentException("El asiento '" + asiento
+                        + "' no es válido. Usa letra (A-F) seguida del número de fila, por ejemplo A12.");
+            }
+            int fila = Integer.parseInt(m.group(2));
+            if (fila > filas) {
+                throw new IllegalArgumentException("El asiento " + asiento
+                        + " no existe en este avión (tiene " + filas + " filas).");
+            }
+        }
     }
 
     /**

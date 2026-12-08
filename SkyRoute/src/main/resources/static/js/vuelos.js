@@ -43,8 +43,9 @@ document.addEventListener("DOMContentLoaded", async () => {
             const horaSalida = vuelo.horaSalida.substring(0, 5);
             const horaLlegada = calcularHoraLlegada(horaSalida, vuelo.duracionMinutos);
             const duracionTexto = formatearDuracion(vuelo.duracionMinutos);
-            const codigoOrigen = vuelo.origen.substring(0, 3).toUpperCase();
-            const codigoDestino = vuelo.destino.substring(0, 3).toUpperCase();
+            // Códigos IATA reales que calcula la API (MEX, MTY, GDL...)
+            const codigoOrigen = vuelo.codigoOrigen;
+            const codigoDestino = vuelo.codigoDestino;
             const tarifaFormateada = Number(vuelo.tarifa).toLocaleString("es-MX", { maximumFractionDigits: 0 });
 
             return `

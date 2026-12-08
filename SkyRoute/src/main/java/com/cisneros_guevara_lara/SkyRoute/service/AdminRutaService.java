@@ -16,10 +16,8 @@ import java.util.TreeSet;
 public class AdminRutaService {
 
     // Ciudades que ofrece la aerolínea (opciones de Origen y Destino)
-    private static final List<String> CIUDADES = List.of(
-            "Buenos Aires", "Cancún", "Ciudad de México", "Ciudad Obregón", "Guadalajara",
-            "Hermosillo", "Los Mochis", "Madrid", "Mazatlán", "Monterrey", "Tijuana"
-    );
+    // (el catálogo con sus códigos IATA está en Aeropuertos)
+    private static final List<String> CIUDADES = Aeropuertos.ciudades();
 
     private final RutaRepository rutaRepository;
 
