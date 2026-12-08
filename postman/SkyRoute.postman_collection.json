@@ -295,7 +295,8 @@
                 "type": "text/javascript",
                 "exec": [
                   "const letras = [\"A\", \"B\", \"C\", \"D\", \"E\", \"F\"];",
-                  "const fila = Math.floor(Math.random() * 30) + 1;",
+                  "// Formato fila + letra (12A), como en las aerolíneas; máximo 25 filas (el avión más chico tiene 150 asientos = 25 filas)",
+                  "const fila = Math.floor(Math.random() * 25) + 1;",
                   "const i = Math.floor(Math.random() * 5);",
                   "pm.variables.set(\"asiento1\", fila + letras[i]);",
                   "pm.variables.set(\"asiento2\", fila + letras[i + 1]);"
@@ -346,7 +347,8 @@
                 "type": "text/javascript",
                 "exec": [
                   "const letras = [\"A\", \"B\", \"C\", \"D\", \"E\", \"F\"];",
-                  "const fila = Math.floor(Math.random() * 30) + 1;",
+                  "// Formato fila + letra (12A), como en las aerolíneas; máximo 25 filas (el avión más chico tiene 150 asientos = 25 filas)",
+                  "const fila = Math.floor(Math.random() * 25) + 1;",
                   "const i = Math.floor(Math.random() * 5);",
                   "pm.variables.set(\"asiento1\", fila + letras[i]);",
                   "pm.variables.set(\"asiento2\", fila + letras[i + 1]);"

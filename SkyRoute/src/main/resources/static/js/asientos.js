@@ -17,7 +17,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         `Selecciona ${maxAsientos} ${maxAsientos > 1 ? "asientos" : "asiento"}`;
 
     const cuadriculaEl = document.getElementById("mapa-cuadricula");
-    // 6 asientos por fila (A-F): misma regla con la que el backend valida los asientos
+    // 6 asientos por fila (A-F), código fila + letra (12A) como en las aerolíneas: misma regla que valida el backend
     const totalFilas = Math.max(1, Math.floor((vuelo.asientos || 0) / 6));
 
     try {
@@ -48,9 +48,9 @@ document.addEventListener("DOMContentLoaded", async () => {
         `;
 
         // Fila 1
-        ["A", "B", "C"].forEach(col => { html += crearAsientoHTML(`${col}1`); });
+        ["A", "B", "C"].forEach(col => { html += crearAsientoHTML(`1${col}`); });
         html += `<span class="numero-fila">1</span>`;
-        ["D", "E", "F"].forEach(col => { html += crearAsientoHTML(`${col}1`); });
+        ["D", "E", "F"].forEach(col => { html += crearAsientoHTML(`1${col}`); });
 
         // Salida rápida
         html += `
@@ -61,9 +61,9 @@ document.addEventListener("DOMContentLoaded", async () => {
 
         // Filas 2 a N
         for (let fila = 2; fila <= totalFilas; fila++) {
-            ["A", "B", "C"].forEach(col => { html += crearAsientoHTML(`${col}${fila}`); });
+            ["A", "B", "C"].forEach(col => { html += crearAsientoHTML(`${fila}${col}`); });
             html += `<span class="numero-fila">${fila}</span>`;
-            ["D", "E", "F"].forEach(col => { html += crearAsientoHTML(`${col}${fila}`); });
+            ["D", "E", "F"].forEach(col => { html += crearAsientoHTML(`${fila}${col}`); });
         }
 
         cuadriculaEl.innerHTML = html;

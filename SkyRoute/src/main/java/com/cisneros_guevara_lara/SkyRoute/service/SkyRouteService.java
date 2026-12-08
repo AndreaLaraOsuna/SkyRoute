@@ -372,10 +372,10 @@ public class SkyRouteService {
         return reservacionRepository.save(reservacion);
     }
 
-    // Asientos con formato letra + fila (A1 ... F30), igual que el mapa de asientos.html:
+    // Asientos con formato fila + letra (1A ... 30F), como en las aerolíneas y en el mapa de asientos.html:
     // 6 asientos por fila (A-F), así que el avión tiene capacidad / 6 filas.
     private static final java.util.regex.Pattern FORMATO_ASIENTO =
-            java.util.regex.Pattern.compile("^([A-F])([1-9][0-9]*)$");
+            java.util.regex.Pattern.compile("^([1-9][0-9]*)([A-F])$");
 
     private void validarAsientosDelAvion(List<String> asientos, int capacidadAvion) {
         int filas = capacidadAvion / 6;
@@ -383,9 +383,9 @@ public class SkyRouteService {
             java.util.regex.Matcher m = FORMATO_ASIENTO.matcher(asiento == null ? "" : asiento);
             if (!m.matches()) {
                 throw new IllegalArgumentException("El asiento '" + asiento
-                        + "' no es válido. Usa letra (A-F) seguida del número de fila, por ejemplo A12.");
+                        + "' no es válido. Usa el número de fila seguido de la letra (A-F), por ejemplo 12A.");
             }
-            int fila = Integer.parseInt(m.group(2));
+            int fila = Integer.parseInt(m.group(1));
             if (fila > filas) {
                 throw new IllegalArgumentException("El asiento " + asiento
                         + " no existe en este avión (tiene " + filas + " filas).");
