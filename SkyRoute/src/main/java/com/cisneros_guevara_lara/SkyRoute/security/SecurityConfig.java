@@ -124,7 +124,7 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/css/**", "/js/**", "/imgs/**").permitAll()
+                        .requestMatchers("/css/**", "/js/**", "/imgs/**", "/*.html").permitAll()
                         .requestMatchers("/", "/login", "/registro", "/iniciar-sesion", "/inicio", "/vuelos", "/contacto", "/error").permitAll()
                         .requestMatchers("/reservar", "/asientos", "/pago", "/confirmar-reserva", "/reserva-confirmada")
                         .hasAnyRole("CLIENTE", "ADMIN")

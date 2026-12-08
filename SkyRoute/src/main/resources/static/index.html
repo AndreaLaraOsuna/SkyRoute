@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="SkyRoute - Inicia sesión para continuar.">
+    <title>Iniciar sesión | SkyRoute</title>
+    <link rel="stylesheet" href="./css/estilos.css">
+</head>
+<body>
+
+<main class="pagina-autenticacion">
+    <section class="tarjeta-autenticacion">
+        <img src="imgs/iconos/avion.svg" alt="" class="logo-autenticacion">
+        <p class="nombre-marca">SKYROUTE</p>
+
+        <h1 class="titulo-autenticacion">Bienvenido</h1>
+        <p class="subtitulo-autenticacion">Inicia sesión para continuar</p>
+
+        <p id="mensaje-estado" class="subtitulo-autenticacion" style="display: none;"></p>
+
+        <form id="form-login" class="formulario-autenticacion">
+            <label class="campo-con-icono">
+                <img src="imgs/iconos/usuario.svg" alt="" class="icono">
+                <input id="login-correo" name="correo" type="email" placeholder="Correo electrónico" autocomplete="email" required>
+            </label>
+
+            <label class="campo-con-icono">
+                <img src="imgs/iconos/candado.svg" alt="" class="icono">
+                <input id="login-contrasenia" name="contrasenia" type="password" placeholder="Contraseña" autocomplete="current-password" required>
+                <img src="imgs/iconos/ojo.svg" alt="Mostrar contraseña" class="icono toggle-password" style="cursor: pointer;">
+            </label>
+
+            <button type="submit" id="btn-login" class="boton boton-primario boton-grande boton-bloque">Iniciar Sesión</button>
+        </form>
+
+        <p class="enlace-autenticacion">
+            ¿No tienes una cuenta? <a href="registro.html" class="boton-enlace">Regístrate</a>
+        </p>
+    </section>
+
+    <img src="imgs/nubes.svg" alt="" class="nube nube-izquierda">
+    <img src="imgs/nubes.svg" alt="" class="nube nube-derecha">
+</main>
+
+<footer id="app-footer"></footer>
+
+<script src="./js/api.js"></script>
+<script src="./js/layout.js"></script>
+<script src="./js/auth.js"></script>
+</body>
+</html>

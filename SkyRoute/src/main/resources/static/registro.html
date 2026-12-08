@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="SkyRoute - Crea tu cuenta para comenzar a viajar.">
+    <title>Crear cuenta | SkyRoute</title>
+    <link rel="stylesheet" href="./css/estilos.css">
+</head>
+<body>
+
+    <main class="pagina-autenticacion">
+        <section class="tarjeta-autenticacion">
+            <img src="imgs/iconos/avion.svg" alt="" class="logo-autenticacion">
+            <p class="nombre-marca">SKYROUTE</p>
+
+            <h1 class="titulo-autenticacion">Crear cuenta</h1>
+            <p class="subtitulo-autenticacion">Regístrate para comenzar a viajar con nosotros</p>
+
+            <p id="mensaje-estado" class="subtitulo-autenticacion" style="display: none;"></p>
+
+            <form id="form-registro" class="formulario-autenticacion">
+                <label class="campo-con-icono">
+                    <img src="imgs/iconos/usuario.svg" alt="" class="icono">
+                    <input id="reg-nombre" type="text" name="nombreCompleto" placeholder="Nombre Completo" autocomplete="name" required>
+                </label>
+
+                <label class="campo-con-icono">
+                    <img src="imgs/iconos/correo.svg" alt="" class="icono">
+                    <input id="reg-correo" type="email" name="correo" placeholder="Correo electrónico" autocomplete="email" required>
+                </label>
+
+                <label class="campo-con-icono">
+                    <img src="imgs/iconos/telefono.svg" alt="" class="icono">
+                    <input id="reg-telefono" type="tel" name="telefono" placeholder="Teléfono (10 dígitos)" autocomplete="tel" maxlength="10" pattern="[0-9]{10}" required>
+                </label>
+
+                <label class="campo-con-icono">
+                    <img src="imgs/iconos/candado.svg" alt="" class="icono">
+                    <input id="reg-contrasenia" type="password" name="contrasenia" placeholder="Contraseña" autocomplete="new-password" required>
+                    <img src="imgs/iconos/ojo.svg" alt="Mostrar contraseña" class="icono toggle-password" style="cursor: pointer;">
+                </label>
+
+                <label class="campo-con-icono">
+                    <img src="imgs/iconos/candado.svg" alt="" class="icono">
+                    <input id="reg-confirmar" type="password" name="confirmarContrasenia" placeholder="Confirmar contraseña" autocomplete="new-password" required>
+                    <img src="imgs/iconos/ojo.svg" alt="Mostrar contraseña" class="icono toggle-password" style="cursor: pointer;">
+                </label>
+
+                <button type="submit" id="btn-registro" class="boton boton-primario boton-grande boton-bloque">Registrarse</button>
+            </form>
+
+            <p class="enlace-autenticacion">
+                ¿Ya tienes una cuenta? <a href="index.html" class="boton-enlace">Inicia sesión</a>
+            </p>
+        </section>
+
+        <img src="imgs/nubes.svg" alt="" class="nube nube-izquierda">
+        <img src="imgs/nubes.svg" alt="" class="nube nube-derecha">
+    </main>
+
+    <footer id="app-footer"></footer>
+
+    <script src="./js/api.js"></script>
+    <script src="./js/layout.js"></script>
+    <script src="./js/auth.js"></script>
+</body>
+</html>

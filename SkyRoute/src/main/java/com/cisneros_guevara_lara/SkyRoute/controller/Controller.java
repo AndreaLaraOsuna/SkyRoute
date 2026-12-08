@@ -1,4 +1,4 @@
-package com.cisneros_guevara_lara.SkyRoute.controller;
+/** package com.cisneros_guevara_lara.SkyRoute.controller;
 
 import com.cisneros_guevara_lara.SkyRoute.model.*;
 import com.cisneros_guevara_lara.SkyRoute.model.enums.MetodoPago;
@@ -224,4 +224,4 @@ public class Controller {
         skyRouteService.cancelarReservacion(id, auth.getName());
         return "redirect:/mis-reservas?cancelada=true";
     }
-}
+} **/

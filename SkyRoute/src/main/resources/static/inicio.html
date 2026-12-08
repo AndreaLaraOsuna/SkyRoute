@@ -1,12 +1,16 @@
 <!DOCTYPE html>
-<html lang="es" xmlns:th="http://www.thymeleaf.org">
-
-<head th:replace="~{usuario/fragments/base :: head('Inicio')}"></head>
-
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="SkyRoute - Encuentra y reserva vuelos de manera fácil y segura.">
+    <title>Inicio | SkyRoute</title>
+    <link rel="stylesheet" href="./css/estilos.css">
+</head>
 <body>
 
 <section class="hero">
-    <header th:replace="~{usuario/fragments/base :: header('inicio')}"></header>
+    <header id="app-header"></header>
 
     <div class="hero-contenido">
         <h1 class="hero-titulo">Tu próximo destino te espera</h1>
@@ -16,47 +20,37 @@
 
 <main>
     <div class="contenedor seccion-superpuesta">
-        <form class="tarjeta tarjeta-busqueda" th:action="@{/vuelos}" method="GET">
+        <form id="form-busqueda" class="tarjeta tarjeta-busqueda">
             <div class="campo-vuelo campo-origen">
-                <img th:src="@{/imgs/iconos/avion.svg}" alt="" class="icono">
+                <img src="imgs/iconos/avion.svg" alt="" class="icono">
                 <div class="campo-vuelo-texto">
                     <label for="busqueda-origen">Origen</label>
                     <select id="busqueda-origen" name="origen">
                         <option value="">Selecciona origen</option>
-                        <option th:each="ciudad : ${origenes}" th:value="${ciudad}" th:text="${ciudad}"></option>
                     </select>
                 </div>
             </div>
 
             <div class="campo-vuelo campo-destino">
-                <img th:src="@{/imgs/iconos/avion.svg}" alt="" class="icono">
+                <img src="imgs/iconos/avion.svg" alt="" class="icono">
                 <div class="campo-vuelo-texto">
                     <label for="busqueda-destino">Destino</label>
                     <select id="busqueda-destino" name="destino">
                         <option value="">Selecciona destino</option>
-                        <option th:each="ciudad : ${destinos}" th:value="${ciudad}" th:text="${ciudad}"></option>
                     </select>
                 </div>
             </div>
 
             <div class="campo-vuelo campo-fecha">
-                <img th:src="@{/imgs/iconos/calendario.svg}" alt="" class="icono">
+                <img src="imgs/iconos/calendario.svg" alt="" class="icono">
                 <div class="campo-vuelo-texto">
                     <label for="busqueda-ida">Fecha de ida</label>
                     <input type="date" id="busqueda-ida" name="fechaIda">
                 </div>
             </div>
 
-            <div class="campo-vuelo campo-fecha">
-                <img th:src="@{/imgs/iconos/calendario.svg}" alt="" class="icono">
-                <div class="campo-vuelo-texto">
-                    <label for="busqueda-regreso">Fecha de regreso</label>
-                    <input type="date" id="busqueda-regreso" name="fechaRegreso">
-                </div>
-            </div>
-
             <div class="campo-vuelo campo-pasajeros">
-                <img th:src="@{/imgs/iconos/pasajeros.svg}" alt="" class="icono">
+                <img src="imgs/iconos/pasajeros.svg" alt="" class="icono">
                 <div class="campo-vuelo-texto">
                     <label for="busqueda-pasajeros">Pasajeros</label>
                     <select id="busqueda-pasajeros" name="pasajeros">
@@ -69,23 +63,20 @@
             </div>
 
             <button type="submit" class="boton boton-secundario boton-grande">
-                <img th:src="@{/imgs/iconos/buscar.svg}" alt="" class="icono icono-pequeno icono-blanco">
+                <img src="imgs/iconos/buscar.svg" alt="" class="icono icono-pequeno icono-blanco">
                 Buscar vuelos
             </button>
         </form>
     </div>
 
-    <section class="contenedor lista-destinos">
-        <article th:each="dest, stat : ${topDestinos}"
-                 th:class="${'tarjeta-destino ' + (stat.index == 0 ? 'destino-guadalajara' : (stat.index == 1 ? 'destino-madrid' : 'destino-buenos-aires')) + ' destino-' + #strings.toLowerCase(#strings.replace(dest, ' ', '-'))}">
-            <h2 class="tarjeta-destino-nombre" th:text="${dest}">Guadalajara</h2>
-            <a th:href="@{/vuelos(destino=${dest})}" class="boton boton-secundario">Buscar vuelos</a>
-        </article>
-    </section>
+    <section id="lista-destinos" class="contenedor lista-destinos"></section>
 </main>
 
-<th:block th:replace="~{usuario/fragments/base :: sidebar('inicio')}"></th:block>
-<footer th:replace="~{usuario/fragments/base :: footer}"></footer>
+<div id="app-sidebar"></div>
+<footer id="app-footer"></footer>
 
+<script src="./js/api.js"></script>
+<script src="./js/layout.js"></script>
+<script src="./js/inicio.js"></script>
 </body>
 </html>

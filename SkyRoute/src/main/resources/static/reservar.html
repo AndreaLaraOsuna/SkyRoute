@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="SkyRoute - Datos del pasajero.">
+    <title>Datos del pasajero | SkyRoute</title>
+    <link rel="stylesheet" href="./css/estilos.css">
+</head>
+    <body>
+
+        <section class="hero hero-con-resumen">
+            <header id="app-header"></header>
+
+            <div class="hero-contenido">
+                <h1 class="hero-titulo">Datos del pasajero</h1>
+                <p id="reservar-subtitulo" class="hero-subtitulo">Completa los datos para continuar</p>
+            </div>
+        </section>
+
+        <main>
+            <form id="form-pasajeros" class="contenedor contenedor-estrecho formulario-reserva">
+                <div id="contenedor-pasajeros"></div>
+                <button type="submit" class="boton boton-secundario boton-grande boton-bloque">Continuar a selección de asientos</button>
+            </form>
+        </main>
+
+        <div id="app-sidebar"></div>
+        <footer id="app-footer"></footer>
+
+        <script src="./js/api.js"></script>
+        <script src="./js/layout.js"></script>
+        <script src="./js/reservar.js"></script>
+    </body>
+</html>

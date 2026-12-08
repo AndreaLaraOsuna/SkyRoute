@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="SkyRoute - Vuelos disponibles.">
+    <title>Vuelos | SkyRoute</title>
+    <link rel="stylesheet" href="./css/estilos.css">
+</head>
+    <body>
+
+        <section class="hero hero-corto">
+            <header id="app-header"></header>
+
+            <div class="hero-contenido">
+                <h1 id="vuelos-titulo" class="hero-titulo">Vuelos disponibles</h1>
+                <p id="vuelos-fecha" class="hero-detalle" style="display: none;"></p>
+            </div>
+        </section>
+
+        <main>
+            <section class="contenedor seccion-vuelos">
+                <div class="encabezado-seccion">
+                    <h2>Vuelos disponibles</h2>
+                    <p id="vuelos-subtitulo">Buscando vuelos...</p>
+                </div>
+
+                <div id="lista-vuelos" class="lista-vuelos"></div>
+            </section>
+        </main>
+
+        <div id="app-sidebar"></div>
+        <footer id="app-footer"></footer>
+
+        <script src="./js/api.js"></script>
+        <script src="./js/layout.js"></script>
+        <script src="./js/vuelos.js"></script>
+    </body>
+</html>

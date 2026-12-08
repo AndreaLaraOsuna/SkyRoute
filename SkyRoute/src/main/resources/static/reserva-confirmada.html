@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="SkyRoute - Reserva confirmada.">
+    <title>Reserva confirmada | SkyRoute</title>
+    <link rel="stylesheet" href="./css/estilos.css">
+</head>
+<body>
+
+    <section class="hero hero-con-resumen">
+        <header id="app-header"></header>
+        <div class="hero-contenido">
+            <h1 class="hero-titulo">Reservación</h1>
+        </div>
+    </section>
+
+    <div class="modal-fondo modal-fondo-difuminado visible" role="dialog" aria-modal="true">
+        <div class="modal modal-centrado">
+            <img src="imgs/iconos/exito.svg" alt="" class="modal-icono">
+            <h2 class="modal-titulo">Reserva confirmada</h2>
+            <p id="confirmada-folio" class="modal-texto" style="display: none;"></p>
+
+            <a href="inicio.html" class="boton boton-secundario boton-grande boton-bloque">Volver</a>
+        </div>
+    </div>
+
+    <div id="app-sidebar"></div>
+    <footer id="app-footer"></footer>
+
+    <script src="./js/api.js"></script>
+    <script src="./js/layout.js"></script>
+    <script src="./js/reserva-confirmada.js"></script>
+</body>
+</html>
