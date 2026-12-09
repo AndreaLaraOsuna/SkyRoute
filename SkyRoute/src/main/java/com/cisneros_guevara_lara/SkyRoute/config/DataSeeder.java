@@ -54,14 +54,14 @@ public class DataSeeder implements CommandLineRunner {
             Vuelo vuelo1 = new Vuelo();
             vuelo1.setRuta(ruta1);
             vuelo1.setAvion(avion1);
-            vuelo1.setFecha(LocalDate.now().plusDays(3));
+            vuelo1.setFecha(LocalDate.now().plusDays(15));
             vuelo1.setHoraSalida(LocalTime.of(8, 30));
             vueloRepository.save(vuelo1);
 
             Vuelo vuelo2 = new Vuelo();
             vuelo2.setRuta(ruta2);
             vuelo2.setAvion(avion2);
-            vuelo2.setFecha(LocalDate.now().plusDays(5));
+            vuelo2.setFecha(LocalDate.now().plusDays(10));
             vuelo2.setHoraSalida(LocalTime.of(14, 15));
             vueloRepository.save(vuelo2);
         }
