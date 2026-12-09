@@ -61,6 +61,9 @@ public interface ReservacionRepository extends JpaRepository<Reservacion, Long> 
 
     List<Reservacion> findByVueloIdAndEstadoIn(Long vueloId, List<EstadoReservacion> estados);
 
+    // Reservaciones con esos estados cuyo vuelo es de hoy o anterior (para completarlas al salir el vuelo)
+    List<Reservacion> findByEstadoInAndVueloFechaLessThanEqual(List<EstadoReservacion> estados, LocalDate fecha);
+
     // Filtros del panel: texto, estados y rango de fechas del vuelo. Cada filtro vacío (null) se ignora.
     @Query("""
             SELECT DISTINCT r FROM Reservacion r
