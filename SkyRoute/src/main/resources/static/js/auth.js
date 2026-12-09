@@ -52,6 +52,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 });
 
                 localStorage.setItem("skyroute_token", data.token);
+                localStorage.removeItem("skyroute_modo_admin");
                 window.location.href = "inicio.html";
             } catch (error) {
                 mostrarMensaje(error.message || "Correo o contraseña incorrectos", true);
@@ -95,6 +96,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
                 // Inicia sesión automáticamente con el token devuelto y manda a inicio.html
                 localStorage.setItem("skyroute_token", data.token);
+                localStorage.removeItem("skyroute_modo_admin");
                 window.location.href = "inicio.html";
             } catch (error) {
                 mostrarMensaje(error.message || "No se pudo completar el registro", true);

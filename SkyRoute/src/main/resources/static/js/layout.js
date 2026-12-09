@@ -86,6 +86,28 @@ function renderizarLayout(paginaActiva, urlRegresar = null) {
         `;
     }
 
+    // Aviso cuando el admin está reservando a nombre de un cliente
+    const modoAdmin = getModoAdmin();
+    if (modoAdmin && headerEl && !document.getElementById("aviso-modo-admin")) {
+        const aviso = document.createElement("div");
+        aviso.id = "aviso-modo-admin";
+        aviso.style.cssText = "background: var(--color-pendiente); color: var(--color-oscuro);"
+            + "padding: 8px 16px; display: flex; gap: 16px; justify-content: center;"
+            + "align-items: center; flex-wrap: wrap; font-weight: 600;";
+        const texto = document.createElement("span");
+        texto.textContent = `Modo administrador: reservando a nombre de ${modoAdmin}`;
+        const volver = document.createElement("a");
+        volver.href = "#";
+        volver.textContent = "Volver al panel";
+        volver.style.cssText = "color: inherit; text-decoration: underline;";
+        volver.addEventListener("click", (e) => {
+            e.preventDefault();
+            salirModoAdmin();
+        });
+        aviso.append(texto, volver);
+        headerEl.insertAdjacentElement("beforebegin", aviso);
+    }
+
     const footerEl = document.getElementById("app-footer");
     if (footerEl) {
         footerEl.className = "pie-pagina";

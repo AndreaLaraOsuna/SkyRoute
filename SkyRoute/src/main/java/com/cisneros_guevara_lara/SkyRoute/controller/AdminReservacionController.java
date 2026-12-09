@@ -22,24 +22,24 @@ import java.util.Locale;
 
 import java.util.List;
 
+import com.cisneros_guevara_lara.SkyRoute.security.JwtService;
+
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
+
 @Controller
 @RequestMapping("/admin/reservaciones")
 @RequiredArgsConstructor
 public class AdminReservacionController {
-    public static final String SESION_CLIENTE_ID = "adminClienteId";
     private final AdminReservacionService reservacionService;
+    private final JwtService jwtService;
 
     @GetMapping
-    public String listar(@RequestParam(required = false) String q,
-                         @RequestParam(name = "estado", required = false) List<EstadoReservacion> estados,
-                         @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fechaInicio,
-                         @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fechaFin,
-                         Model model) {
+    public String listar(@RequestParam(required = false) String q, @RequestParam(name = "estado", required = false) List<EstadoReservacion> estados, @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fechaInicio, @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fechaFin, Model model) {
         List<EstadoReservacion> seleccionados = (estados != null) ? estados : List.of();
 
         try {
-            model.addAttribute("reservaciones",
-                    reservacionService.listarReservaciones(q, seleccionados, fechaInicio, fechaFin));
+            model.addAttribute("reservaciones", reservacionService.listarReservaciones(q, seleccionados, fechaInicio, fechaFin));
         } catch (IllegalArgumentException e) {
             model.addAttribute("reservaciones", List.of());
             model.addAttribute("error", e.getMessage());
@@ -56,9 +56,7 @@ public class AdminReservacionController {
 
     // Muestra la pantalla: buscador + lista de clientes. Al hacer clic en uno llega con clienteId.
     @GetMapping("/nueva")
-    public String mostrarNueva(@RequestParam(required = false) String q,
-                               @RequestParam(required = false) Long clienteId,
-                               Model model) {
+    public String mostrarNueva(@RequestParam(required = false) String q, @RequestParam(required = false) Long clienteId, Model model) {
         model.addAttribute("q", q);
         model.addAttribute("clientes", reservacionService.buscarClientes(q));
         if (clienteId != null) {
@@ -67,15 +65,15 @@ public class AdminReservacionController {
         return "admin/nueva-reservacion";
     }
 
-    // "Realizar reserva": guarda al cliente en la sesión y manda al admin al Inicio del cliente.
+    // "Realizar reserva": genera un token JWT del cliente elegido y abre el storefront con ese token.
+    // El token va después del # de la URL: el navegador no lo manda al servidor ni queda en logs.
     @PostMapping("/nueva")
-    public String iniciarReserva(@RequestParam(required = false) Long clienteId,
-                                 HttpSession session,
-                                 RedirectAttributes redirect) {
+    public String iniciarReserva(@RequestParam(required = false) Long clienteId, RedirectAttributes redirect) {
         try {
             Cliente cliente = reservacionService.obtenerCliente(clienteId);
-            session.setAttribute(SESION_CLIENTE_ID, cliente.getId());
-            return "redirect:/inicio";
+            String token = jwtService.generarToken(cliente.getCorreo(), "CLIENTE");
+            String nombre = URLEncoder.encode(cliente.getNombreCompleto(), StandardCharsets.UTF_8);
+            return "redirect:/inicio.html#adminToken=" + token + "&cliente=" + nombre;
         } catch (IllegalArgumentException e) {
             redirect.addFlashAttribute("error", e.getMessage());
             return "redirect:/admin/reservaciones/nueva";
