@@ -966,6 +966,20 @@ select.campo {
     font-weight: var(--peso-seminegrita);
 }
 
+.enlace-paginacion {
+    color: var(--color-secundario);
+    text-decoration: none;
+}
+
+.enlace-paginacion:hover {
+    text-decoration: underline;
+}
+
+.enlace-paginacion.deshabilitado {
+    color: var(--color-gris-texto);
+    pointer-events: none;
+}
+
 .tarjeta-metrica {
     padding: 16px;
     background-color: var(--color-blanco);

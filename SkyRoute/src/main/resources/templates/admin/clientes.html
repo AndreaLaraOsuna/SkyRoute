@@ -71,7 +71,19 @@
                             <p class="mensaje-vacio" th:if="${#lists.isEmpty(h.proximas)}">Sin reservaciones.</p>
                         </div>
 
-                        <h2 class="subtitulo-lista">Reservaciones anteriores</h2>
+                        <nav class="paginacion" th:if="${h.totalPaginas > 1}" aria-label="Páginas de reservaciones anteriores">
+                            <a th:if="${h.paginaActual > 1}" class="enlace-paginacion"
+                               th:href="@{/admin/clientes(q=${q}, id=${h.cliente.id}, pag=${h.paginaActual - 1})} + '#anteriores'">← Anterior</a>
+                            <span th:unless="${h.paginaActual > 1}" class="enlace-paginacion deshabilitado">← Anterior</span>
+
+                            <span th:text="'Página ' + ${h.paginaActual} + ' de ' + ${h.totalPaginas}">Página 1 de 3</span>
+
+                            <a th:if="${h.paginaActual < h.totalPaginas}" class="enlace-paginacion"
+                               th:href="@{/admin/clientes(q=${q}, id=${h.cliente.id}, pag=${h.paginaActual + 1})} + '#anteriores'">Siguiente →</a>
+                            <span th:unless="${h.paginaActual < h.totalPaginas}" class="enlace-paginacion deshabilitado">Siguiente →</span>
+                        </nav>
+
+                        <h2 class="subtitulo-lista" id="anteriores">Reservaciones anteriores</h2>
                         <div class="lista-reservaciones">
                             <a th:each="r : ${h.anteriores}" th:href="@{/admin/reservaciones/{id}(id=${r.id})}"
                                th:insert="~{:: tarjetaHistorial(${r})}" class="tarjeta tarjeta-historial"></a>

@@ -29,3 +29,103 @@ document.querySelectorAll('.modal-fondo').forEach(function (fondo) {
         }
     });
 });
+
+// bloqueos flitros
+
+(function () {
+    var form = document.getElementById('form-bloqueo');
+    if (!form) return;
+
+    var filas = Array.from(form.querySelectorAll('.fila-vuelo'));
+    var checkTodas = document.getElementById('seleccionar-todas');
+    var mensajeVacio = document.getElementById('sin-vuelos-periodo');
+    var tipoHoras = document.getElementById('tipo-horas');
+    var desde = document.getElementById('bloqueo-desde');
+    var hasta = document.getElementById('bloqueo-hasta');
+    var fecha = document.getElementById('bloqueo-fecha');
+    var horaInicio = document.getElementById('bloqueo-hora-inicio');
+    var horaFin = document.getElementById('bloqueo-hora-fin');
+
+    if (filas.length === 0) return;
+
+    function estaEnPeriodo(fila) {
+        var f = fila.dataset.fecha;
+        var h = fila.dataset.hora;
+        if (tipoHoras.checked) {
+            if (!fecha.value) return false;
+            if (f !== fecha.value) return false;
+            if (horaInicio.value && h < horaInicio.value) return false;
+            if (horaFin.value && h > horaFin.value) return false;
+            return true;
+        }
+        if (!desde.value && !hasta.value) return false;
+        if (desde.value && f < desde.value) return false;
+        if (hasta.value && f > hasta.value) return false;
+        return true;
+    }
+
+    function filasVisibles() {
+        return filas.filter(function (fila) { return !fila.hidden; });
+    }
+
+    // check del encabezado refleja si están todos, algunos o ninguno de los visibles
+    function actualizarCheckTodas() {
+        var visibles = filasVisibles();
+        var marcadas = visibles.filter(function (fila) {
+            return fila.querySelector('.check-ruta').checked;
+        }).length;
+        checkTodas.disabled = visibles.length === 0;
+        checkTodas.checked = visibles.length > 0 && marcadas === visibles.length;
+        checkTodas.indeterminate = marcadas > 0 && marcadas < visibles.length;
+    }
+
+    function filtrar() {
+        var hayPeriodo = tipoHoras.checked ? !!fecha.value : !!(desde.value || hasta.value);
+        filas.forEach(function (fila) {
+            var mostrar = estaEnPeriodo(fila);
+            fila.hidden = !mostrar;
+            // si el vuelo ya no entra en el periodo se desmarca para que no se mande
+            if (!mostrar) fila.querySelector('.check-ruta').checked = false;
+        });
+        var hayVisibles = filasVisibles().length > 0;
+        mensajeVacio.textContent = hayPeriodo
+            ? 'No hay vuelos en ese periodo.'
+            : 'Selecciona el periodo para ver los vuelos que se pueden bloquear.';
+        mensajeVacio.hidden = hayVisibles;
+        actualizarCheckTodas();
+    }
+
+    checkTodas.addEventListener('change', function () {
+        filasVisibles().forEach(function (fila) {
+            fila.querySelector('.check-ruta').checked = checkTodas.checked;
+        });
+        actualizarCheckTodas();
+    });
+
+    filas.forEach(function (fila) {
+        var check = fila.querySelector('.check-ruta');
+        check.addEventListener('change', actualizarCheckTodas);
+        // clic en cualquier parte de la fila marca/desmarca el vuelo
+        fila.addEventListener('click', function (evento) {
+            if (evento.target === check) return;
+            check.checked = !check.checked;
+            actualizarCheckTodas();
+        });
+    });
+
+    // "hasta" no puede ser antes de "desde"
+    desde.addEventListener('change', function () {
+        hasta.min = desde.value || desde.min;
+        if (desde.value && hasta.value && hasta.value < desde.value) hasta.value = desde.value;
+    });
+
+    [desde, hasta, fecha, horaInicio, horaFin].forEach(function (campo) {
+        campo.addEventListener('input', filtrar);
+        campo.addEventListener('change', filtrar);
+    });
+    form.querySelectorAll('input[name="tipo"]').forEach(function (radio) {
+        radio.addEventListener('change', filtrar);
+    });
+
+    filtrar();
+})();

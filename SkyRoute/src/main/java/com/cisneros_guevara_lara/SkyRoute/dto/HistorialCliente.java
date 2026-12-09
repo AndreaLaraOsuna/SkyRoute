@@ -20,5 +20,10 @@ public class HistorialCliente {
     private long completadas;
     private long canceladas;
     private List<Reservacion> proximas;
-    private List<Reservacion> anteriores;
+    private List<Reservacion> anteriores; // solo las de la pág actual
+
+    // Paginación de las reservaciones anteriores
+    private int paginaActual; // empieza en 1
+    private int totalPaginas;
+    private int totalAnteriores;
 }

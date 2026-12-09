@@ -749,7 +749,8 @@
     }
 
     .lista-reservaciones,
-    .lista-clientes {
+    .lista-clientes,
+    .panel-historial .paginacion {
         max-width: 620px;
     }
 

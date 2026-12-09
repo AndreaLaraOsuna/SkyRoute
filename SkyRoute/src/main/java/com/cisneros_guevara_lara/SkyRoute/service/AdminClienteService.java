@@ -17,6 +17,8 @@ import java.util.List;
 @RequiredArgsConstructor
 public class AdminClienteService {
 
+    private static final int ANTERIORES_POR_PAGINA = 3;
+
     private final ClienteRepository clienteRepository;
     private final ReservacionRepository reservacionRepository;
 
@@ -27,7 +29,7 @@ public class AdminClienteService {
     }
 
     @Transactional(readOnly = true)
-    public HistorialCliente obtenerHistorial(Long clienteId) {
+    public HistorialCliente obtenerHistorial(Long clienteId, int pagina) {
         Cliente cliente = clienteRepository.findById(clienteId)
                 .orElseThrow(() -> new IllegalArgumentException("El cliente no existe."));
 
@@ -43,6 +45,11 @@ public class AdminClienteService {
         List<Reservacion> anteriores = reservaciones.stream()
                 .filter(r -> !proximas.contains(r))
                 .toList();
+        int totalPaginas = Math.max(1, (int) Math.ceil(anteriores.size() / (double) ANTERIORES_POR_PAGINA));
+        int paginaActual = Math.min(Math.max(pagina, 1), totalPaginas);
+        int desde = (paginaActual - 1) * ANTERIORES_POR_PAGINA;
+        int hasta = Math.min(desde + ANTERIORES_POR_PAGINA, anteriores.size());
+        List<Reservacion> anterioresPagina = anteriores.subList(desde, hasta);
 
         // Total gastado: suma de todo menos lo cancelado
         double totalGastado = reservaciones.stream()
@@ -54,7 +61,8 @@ public class AdminClienteService {
         long canceladas = contarPorEstado(reservaciones, EstadoReservacion.CANCELADA);
 
         return new HistorialCliente(cliente, reservaciones.size(), totalGastado,
-                completadas, canceladas, proximas, anteriores);
+                completadas, canceladas, proximas, anterioresPagina,
+                paginaActual, totalPaginas, anteriores.size());
     }
 
     private boolean esActiva(Reservacion r) {

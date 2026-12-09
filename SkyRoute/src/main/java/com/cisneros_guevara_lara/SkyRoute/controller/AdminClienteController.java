@@ -18,6 +18,7 @@ public class AdminClienteController {
     @GetMapping
     public String mostrar(@RequestParam(required = false) String q,
                           @RequestParam(required = false) Long id,
+                          @RequestParam(defaultValue = "1") int pag,
                           Model model) {
         model.addAttribute("q", q);
         model.addAttribute("clientes", clienteService.buscarClientes(q));
@@ -25,7 +26,7 @@ public class AdminClienteController {
 
         if (id != null) {
             try {
-                model.addAttribute("historial", clienteService.obtenerHistorial(id));
+                model.addAttribute("historial", clienteService.obtenerHistorial(id, pag));
             } catch (IllegalArgumentException e) {
                 // Si el id no existe, se muestra solo la lista
                 model.addAttribute("idSeleccionado", null);
