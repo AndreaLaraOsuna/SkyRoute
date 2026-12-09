@@ -11,6 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
@@ -110,6 +111,7 @@ public class SkyRouteService {
     // PENDIENTE  -> se crea así al confirmar el pago.
     // CONFIRMADA -> al hacer check-in: desde 3 días antes de la salida y antes de que el vuelo salga.
     // CANCELADA  -> solo desde PENDIENTE, es decir, antes de hacer check-in.
+    // COMPLETADA -> automático cuando llega la fecha y hora de salida del vuelo.
     // Las usan la API del storefront (ReservacionService) y el panel admin (AdminReservacionService).
 
     public static final int DIAS_ANTES_CHECKIN = 3;
@@ -173,6 +175,22 @@ public class SkyRouteService {
             return "La reservación está " + estado + "; solo se puede cancelar una reservación PENDIENTE.";
         }
         return null;
+    }
+
+    // COMPLETADA -> automático: cada minuto, las reservaciones PENDIENTE o CONFIRMADA
+    //               cuyo vuelo ya llegó a su fecha y hora de salida pasan a COMPLETADA.
+    @Scheduled(fixedRate = 60000)
+    @Transactional
+    public void completarReservacionesDeVuelosSalidos() {
+        LocalDateTime ahora = LocalDateTime.now();
+        List<Reservacion> activas = reservacionRepository.findByEstadoInAndVueloFechaLessThanEqual(
+                List.of(EstadoReservacion.PENDIENTE, EstadoReservacion.CONFIRMADA), ahora.toLocalDate());
+
+        for (Reservacion reservacion : activas) {
+            if (vueloYaSalio(reservacion.getVuelo(), ahora)) {
+                reservacion.setEstado(EstadoReservacion.COMPLETADA);
+            }
+        }
     }
 
     // ==================== RESERVACIONES ====================
