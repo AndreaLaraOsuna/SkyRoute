@@ -1,4 +1,4 @@
-package com.cisneros_guevara_lara.SkyRoute.controller.admin;
+package com.cisneros_guevara_lara.SkyRoute.controller;
 
 import com.cisneros_guevara_lara.SkyRoute.model.enums.EstadoReservacion;
 import com.cisneros_guevara_lara.SkyRoute.service.AdminReservacionService;
