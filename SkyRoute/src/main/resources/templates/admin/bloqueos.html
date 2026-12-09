@@ -25,9 +25,13 @@
 
                 <div class="pestanas">
                     <label class="pestana"><input type="radio" name="tipo" value="DIAS_COMPLETOS" id="tipo-dias"
-                                                  class="selector-oculto" checked>Días completos</label>
+                                                  class="selector-oculto"
+                                                  th:checked="${form?.get('tipo')?.name() != 'RANGO_HORAS'}">Días
+                        completos</label>
                     <label class="pestana"><input type="radio" name="tipo" value="RANGO_HORAS" id="tipo-horas"
-                                                  class="selector-oculto">Rango de horas</label>
+                                                  class="selector-oculto"
+                                                  th:checked="${form?.get('tipo')?.name() == 'RANGO_HORAS'}">Rango de
+                        horas</label>
                 </div>
 
                 <!-- Días completos -->
@@ -35,12 +39,12 @@
                     <div class="grupo-campo">
                         <label class="etiqueta etiqueta-ligera" for="bloqueo-desde">Desde</label>
                         <input type="date" class="campo" id="bloqueo-desde" name="desde"
-                               th:min="${#temporals.createToday()}">
+                               th:min="${#temporals.createToday()}" th:value="${form?.get('desde')}">
                     </div>
                     <div class="grupo-campo">
                         <label class="etiqueta etiqueta-ligera" for="bloqueo-hasta">Hasta</label>
                         <input type="date" class="campo" id="bloqueo-hasta" name="hasta"
-                               th:min="${#temporals.createToday()}">
+                               th:min="${#temporals.createToday()}" th:value="${form?.get('hasta')}">
                     </div>
                 </div>
 
@@ -49,16 +53,18 @@
                     <div class="grupo-campo">
                         <label class="etiqueta" for="bloqueo-fecha">Seleccione la fecha</label>
                         <input type="date" class="campo" id="bloqueo-fecha" name="fecha"
-                               th:min="${#temporals.createToday()}">
+                               th:min="${#temporals.createToday()}" th:value="${form?.get('fecha')}">
                     </div>
                     <div class="fila-campos">
                         <div class="grupo-campo">
                             <label class="etiqueta" for="bloqueo-hora-inicio">Hora inicio</label>
-                            <input type="time" class="campo" id="bloqueo-hora-inicio" name="horaInicio">
+                            <input type="time" class="campo" id="bloqueo-hora-inicio" name="horaInicio"
+                                   th:value="${form?.get('horaInicio')}">
                         </div>
                         <div class="grupo-campo">
                             <label class="etiqueta" for="bloqueo-hora-fin">Hora fin</label>
-                            <input type="time" class="campo" id="bloqueo-hora-fin" name="horaFin">
+                            <input type="time" class="campo" id="bloqueo-hora-fin" name="horaFin"
+                                   th:value="${form?.get('horaFin')}">
                         </div>
                     </div>
                 </div>
@@ -66,7 +72,8 @@
                 <div class="grupo-campo">
                     <label class="etiqueta" for="bloqueo-motivo">Motivo</label>
                     <input type="text" class="campo" id="bloqueo-motivo" name="motivo" maxlength="255"
-                           placeholder="Por alerta de huracán" required>
+                           placeholder="Por alerta de huracán" required
+                           th:value="${form?.get('motivo')}">
                 </div>
 
                 <fieldset class="grupo-campo">
@@ -88,6 +95,7 @@
                             <tr th:each="v : ${vuelos}" class="fila-vuelo"
                                 th:attr="data-fecha=${v.fecha}, data-hora=${#temporals.format(v.horaSalida, 'HH:mm')}">
                                 <td><input type="checkbox" class="check-ruta" name="vueloIds" th:value="${v.id}"
+                                           th:checked="${form?.get('vueloIds')?.contains(v.id) == true}"
                                            th:aria-label="'Seleccionar ' + ${v.ruta.codigo}"></td>
                                 <td th:text="${v.ruta.codigo}">AB 118</td>
                                 <td th:text="${v.ruta.origen} + ' → ' + ${v.ruta.destino}">HMO → TIJ</td>

@@ -1,4 +1,4 @@
-package com.cisneros_guevara_lara.SkyRoute.controller.admin;
+package com.cisneros_guevara_lara.SkyRoute.controller;
 
 import com.cisneros_guevara_lara.SkyRoute.model.enums.TipoBloqueo;
 import com.cisneros_guevara_lara.SkyRoute.service.AdminBloqueoService;
@@ -15,7 +15,9 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @Controller
 @RequestMapping("/admin/bloqueos")
@@ -49,6 +51,16 @@ public class AdminBloqueoController {
                     + r.reservacionesCanceladas() + " reservación(es) cancelada(s)");
         } catch (IllegalArgumentException | IllegalStateException e) {
             redirect.addFlashAttribute("error", e.getMessage());
+            Map<String, Object> form = new HashMap<>();
+            form.put("tipo", tipo);
+            form.put("motivo", motivo);
+            form.put("vueloIds", vueloIds);
+            form.put("desde", desde);
+            form.put("hasta", hasta);
+            form.put("fecha", fecha);
+            form.put("horaInicio", horaInicio);
+            form.put("horaFin", horaFin);
+            redirect.addFlashAttribute("form", form);
         }
         return "redirect:/admin/bloqueos";
     }

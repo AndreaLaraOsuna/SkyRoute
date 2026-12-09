@@ -129,3 +129,54 @@ document.querySelectorAll('.modal-fondo').forEach(function (fondo) {
 
     filtrar();
 })();
+
+// Horarios - Actualizar vuelo: el check del encabezado marca/desmarca todos los vuelos
+(function () {
+    var form = document.getElementById('form-horario');
+    if (!form) return;
+
+    var checkTodas = form.querySelector('#seleccionar-todas');
+    var checks = Array.from(form.querySelectorAll('.check-ruta'));
+    if (!checkTodas || checks.length === 0) return;
+
+    // El encabezado refleja si están marcados todos, algunos (guion) o ninguno
+    function actualizarCheckTodas() {
+        var marcadas = checks.filter(function (c) { return c.checked; }).length;
+        checkTodas.checked = marcadas === checks.length;
+        checkTodas.indeterminate = marcadas > 0 && marcadas < checks.length;
+    }
+
+    checkTodas.addEventListener('change', function () {
+        checks.forEach(function (c) { c.checked = checkTodas.checked; });
+        actualizarCheckTodas();
+    });
+
+    checks.forEach(function (check) {
+        check.addEventListener('change', actualizarCheckTodas);
+        check.closest('tr').addEventListener('click', function (evento) {
+            if (evento.target === check) return;
+            check.checked = !check.checked;
+            actualizarCheckTodas();
+        });
+    });
+
+    // Por si la página regresó de un error con vuelos ya marcados
+    actualizarCheckTodas();
+})();
+
+// Horarios: al cambiar de pestaña se quita el mensaje de error
+// Las dos pestañas comparten el mismo aviso (va arriba de ambos formularios),
+// así que el error de una pestaña no debe quedarse visible en la otra.
+(function () {
+    var pestanas = document.querySelectorAll('input[name="pestana-horarios"]');
+    if (pestanas.length === 0) return;
+
+    pestanas.forEach(function (pestana) {
+        pestana.addEventListener('change', function () {
+            // Se quita del todo: .alerta tiene display:flex en el CSS y eso le gana al atributo hidden
+            document.querySelectorAll('.horarios-pestanas .alerta').forEach(function (alerta) {
+                alerta.remove();
+            });
+        });
+    });
+})();

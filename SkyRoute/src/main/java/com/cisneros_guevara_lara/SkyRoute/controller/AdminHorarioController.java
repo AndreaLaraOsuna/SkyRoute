@@ -1,4 +1,4 @@
-package com.cisneros_guevara_lara.SkyRoute.controller.admin;
+package com.cisneros_guevara_lara.SkyRoute.controller;
 
 import com.cisneros_guevara_lara.SkyRoute.service.AdminHorarioService;
 import lombok.RequiredArgsConstructor;
@@ -13,7 +13,9 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @Controller
 @RequestMapping("/admin/horarios")
@@ -42,6 +44,12 @@ public class AdminHorarioController {
             redirect.addFlashAttribute("exito", "Vuelo programado");
         } catch (IllegalArgumentException | IllegalStateException e) {
             redirect.addFlashAttribute("error", e.getMessage());
+            Map<String, Object> form = new HashMap<>();
+            form.put("rutaId", rutaId);
+            form.put("avionId", avionId);
+            form.put("fecha", fecha);
+            form.put("hora", hora);
+            redirect.addFlashAttribute("formProgramar", form);
         }
         return "redirect:/admin/horarios";
     }
@@ -56,8 +64,13 @@ public class AdminHorarioController {
             int cambiados = horarioService.reprogramar(vueloIds, fecha, hora);
             redirect.addFlashAttribute("exito", "Horario guardado");
             redirect.addFlashAttribute("detalleExito", cambiados + " vuelo(s) actualizado(s)");
-        } catch (IllegalArgumentException e) {
+        } catch (IllegalArgumentException | IllegalStateException e) {
             redirect.addFlashAttribute("error", e.getMessage());
+            Map<String, Object> form = new HashMap<>();
+            form.put("vueloIds", vueloIds);
+            form.put("fecha", fecha);
+            form.put("hora", hora);
+            redirect.addFlashAttribute("formActualizar", form);
         }
         redirect.addFlashAttribute("pestana", "actualizar");
         return "redirect:/admin/horarios";

@@ -63,4 +63,8 @@ public interface VueloRepository extends JpaRepository<Vuelo, Long> {
     List<Vuelo> buscarSinBloqueoDesde(@Param("desde") LocalDate desde);
 
     boolean existsByAvionIdAndFechaAndHoraSalida(Long avionId, LocalDate fecha, LocalTime horaSalida);
+
+    // Vuelos de un avión entre dos fechas (incluidas). Lo usa AdminHorarioService para revisar
+    // que un vuelo nuevo o reprogramado no se encime con otro del mismo avión.
+    List<Vuelo> findByAvionIdAndFechaBetween(Long avionId, LocalDate desde, LocalDate hasta);
 }
