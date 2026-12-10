@@ -111,7 +111,8 @@ public class SkyRouteService {
     // PENDIENTE  -> se crea así al confirmar el pago.
     // CONFIRMADA -> al hacer check-in: desde 3 días antes de la salida y antes de que el vuelo salga.
     // CANCELADA  -> solo desde PENDIENTE, es decir, antes de hacer check-in.
-    // COMPLETADA -> automático cuando llega la fecha y hora de salida del vuelo.
+    //               También automático si el vuelo sale y nunca se hizo check-in.
+    // COMPLETADA -> automático cuando sale el vuelo de una reservación CONFIRMADA.
     // Las usan la API del storefront (ReservacionService) y el panel admin (AdminReservacionService).
 
     public static final int DIAS_ANTES_CHECKIN = 3;
@@ -177,18 +178,24 @@ public class SkyRouteService {
         return null;
     }
 
-    // COMPLETADA -> automático: cada minuto, las reservaciones PENDIENTE o CONFIRMADA
-    //               cuyo vuelo ya llegó a su fecha y hora de salida pasan a COMPLETADA.
+    // Automático: cada minuto revisa las reservaciones cuyo vuelo ya llegó a su fecha y hora de salida.
+    //   CONFIRMADA (hizo check-in)    -> COMPLETADA
+    //   PENDIENTE  (no hizo check-in) -> CANCELADA
     @Scheduled(fixedRate = 60000)
     @Transactional
-    public void completarReservacionesDeVuelosSalidos() {
+    public void cerrarReservacionesDeVuelosSalidos() {
         LocalDateTime ahora = LocalDateTime.now();
         List<Reservacion> activas = reservacionRepository.findByEstadoInAndVueloFechaLessThanEqual(
                 List.of(EstadoReservacion.PENDIENTE, EstadoReservacion.CONFIRMADA), ahora.toLocalDate());
 
         for (Reservacion reservacion : activas) {
-            if (vueloYaSalio(reservacion.getVuelo(), ahora)) {
+            if (!vueloYaSalio(reservacion.getVuelo(), ahora)) {
+                continue;
+            }
+            if (reservacion.getEstado() == EstadoReservacion.CONFIRMADA) {
                 reservacion.setEstado(EstadoReservacion.COMPLETADA);
+            } else {
+                reservacion.setEstado(EstadoReservacion.CANCELADA);
             }
         }
     }

@@ -39,7 +39,7 @@ import java.util.Map;
  * OTROS CASOS
  *   SR-DEM007 (Luis) CONFIRMADA vuelo mañana
  *   SR-DEM008 (Luis) PENDIENTE  vuelo en 7 días, 2 pax
- *   SR-DEM009 (Luis) PENDIENTE  vuelo de hace 2 días sin check-in -> CierreReservacionesService la cancela sola
+ *   SR-DEM009 (Luis) PENDIENTE  vuelo de hace 2 días sin check-in -> la tarea automática de SkyRouteService la cancela sola
  *   Vuelo SR-420 en 5 días BLOQUEADO ("Mantenimiento programado"): no aparece en la búsqueda.
  */
 @Component
@@ -193,7 +193,7 @@ public class DataSeeder implements CommandLineRunner {
             crearReservacion("SR-DEM008", luis, vuelos.get("SR-421@7"), EstadoReservacion.PENDIENTE, MetodoPago.PAYPAL,
                     crearPasajero("Luis Mendoza", LocalDate.of(1990, 11, 23), "15A"),
                     crearPasajero("Sofía Mendoza", LocalDate.of(2015, 6, 9), "15B"));
-            // Vuelo que ya salió sin check-in: CierreReservacionesService la cancela sola
+            // Vuelo que ya salió sin check-in: la tarea automática de SkyRouteService la cancela sola
             crearReservacion("SR-DEM009", luis, vuelos.get("SR-641@-2"), EstadoReservacion.PENDIENTE, MetodoPago.TARJETA,
                     crearPasajero("Luis Mendoza", LocalDate.of(1990, 11, 23), "3D"));
 
