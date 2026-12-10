@@ -3,6 +3,7 @@ package com.cisneros_guevara_lara.SkyRoute.security;
 import com.cisneros_guevara_lara.SkyRoute.model.Administrador;
 import com.cisneros_guevara_lara.SkyRoute.model.Usuario;
 import com.cisneros_guevara_lara.SkyRoute.repository.UsuarioRepository;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -22,6 +23,11 @@ import org.springframework.security.authentication.ProviderManager;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
 import com.cisneros_guevara_lara.SkyRoute.model.Cliente;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.CorsConfigurationSource;
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+
+import java.util.List;
 
 @Configuration
 @EnableWebSecurity
@@ -31,9 +37,12 @@ public class SecurityConfig {
     @Order(0)
     public SecurityFilterChain apiFilterChain(HttpSecurity http,
                                               JwtService jwtService,
-                                              UserDetailsService userDetailsService) throws Exception {
+                                              UserDetailsService userDetailsService,
+                                              @Value("${skyroute.cors.origenes:http://localhost:5500,http://127.0.0.1:5500}") List<String> origenesFrontend) throws Exception {
         http
                 .securityMatcher("/api/**")
+                // CORS: deja que el storefront se sirva desde otro origen (ej. Live Server en :5500)
+                .cors(cors -> cors.configurationSource(corsApi(origenesFrontend)))
                 .csrf(csrf -> csrf.disable())
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .formLogin(form -> form.disable())
@@ -56,6 +65,23 @@ public class SecurityConfig {
                         UsernamePasswordAuthenticationFilter.class);
 
         return http.build();
+    }
+
+    /**
+     * Orígenes (esquema + host + puerto) desde los que el navegador puede llamar a la API.
+     * Se configuran en application.properties (skyroute.cors.origenes). Sin esto, si el frontend
+     * corre en otro puerto, el navegador bloquea los fetch ("blocked by CORS policy").
+     */
+    private static CorsConfigurationSource corsApi(List<String> origenes) {
+        CorsConfiguration config = new CorsConfiguration();
+        config.setAllowedOrigins(origenes);
+        config.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
+        config.setAllowedHeaders(List.of("Authorization", "Content-Type"));
+        config.setMaxAge(3600L); // el navegador recuerda la respuesta del preflight (OPTIONS) por 1 hora
+
+        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+        source.registerCorsConfiguration("/api/**", config);
+        return source;
     }
 
     private static void escribirError(jakarta.servlet.http.HttpServletRequest request,
