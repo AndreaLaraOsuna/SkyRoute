@@ -21,7 +21,7 @@ son independientes y se comunican solo con peticiones HTTP (`fetch`). Se pueden 
 
 ### 1. Backend (API REST + panel de administración)
 
-Desde la carpeta `SkyRoute/SkyRoute` (donde está `pom.xml`):
+Desde la carpeta `SkyRoute/` del repositorio (donde está `pom.xml`):
 
 ```
 ./mvnw spring-boot:run 
@@ -37,7 +37,7 @@ O desde IntelliJ: ejecutar la clase `SkyRouteApplication`.
 ### 2. Frontend (storefront)
 
 El storefront son archivos estáticos (HTML, CSS y JavaScript) en `SkyRoute/src/main/resources/static/`.
-Se pueden servir con cualquier servidor web, por ejemplo (los comandos de Node y Python se corren desde la raíz del repositorio):
+Se pueden servir con cualquier servidor web, por ejemplo:
 
 - **Live Server (VS Code):** abrir la carpeta `static/`, clic derecho en `index.html` → *Open with Live Server*.
   Queda en http://127.0.0.1:5500/index.html
@@ -108,7 +108,7 @@ Las crea `DataSeeder`. Todos los clientes usan la contraseña `123456`.
 
 Para probar con postman:
 1. Importar los dos archivos de la carpeta postman/:
-SkyRoute.postman_collection.json (colección organizada por módulo: Auth, Rutas, Vuelos, Reservaciones)
+SkyRoute.postman_collection.json (colección organizada por módulo: Auth, Clientes, Rutas, Vuelos, Reservaciones)
 SkyRoute.postman_environment.json (environment SkyRoute Local)
 2. Seleccionar el environment SkyRoute Local (arriba a la derecha).
 3. Correr la collection.
@@ -145,3 +145,14 @@ Endpoints de la API REST:
 | POST | `/api/reservaciones` | Crear reservación | Sí |
 | GET | `/api/reservaciones`, `/api/reservaciones/{id}` | Mis reservaciones y detalle | Sí |
 | PATCH | `/api/reservaciones/{id}/estado` | Check-in (`CONFIRMADA`) o cancelar (`CANCELADA`) | Sí |
+
+Ciclo de la reservación:
+
+| Estado | Cuándo |
+|---|---|
+| `PENDIENTE` | Al confirmar el pago. |
+| `CONFIRMADA` | Al hacer check-in: se habilita 3 días antes de la salida del vuelo. |
+| `CANCELADA` | El cliente la cancela antes de hacer check-in (después ya no puede). También en automático si el vuelo sale sin check-in, o si el administrador bloquea el vuelo. |
+| `COMPLETADA` | En automático cuando sale el vuelo de una reservación `CONFIRMADA`. |
+
+Los cambios automáticos los hace una tarea programada que revisa cada minuto la fecha y hora de salida de los vuelos.
