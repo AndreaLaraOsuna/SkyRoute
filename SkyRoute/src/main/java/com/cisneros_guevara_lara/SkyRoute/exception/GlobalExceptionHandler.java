@@ -21,11 +21,12 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 /**
- * Manejo centralizado de errores paara que el cliente siempre recibe un ErrorDTO en JSON,
+ * Manejo centralizado de errores para que el cliente siempre reciba un ErrorDTO en JSON,
  * nunca un stacktrace.
+ * Solo aplica a la API REST (controller.api): el panel admin maneja sus errores con páginas.
  */
 @Slf4j
-@RestControllerAdvice
+@RestControllerAdvice(basePackages = "com.cisneros_guevara_lara.SkyRoute.controller.api")
 public class GlobalExceptionHandler {
 
     // 400 - @Valid en los DTOs de entrada
