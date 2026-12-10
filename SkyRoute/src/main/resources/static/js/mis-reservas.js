@@ -106,11 +106,11 @@ async function cargarReservaciones() {
             const claseEstado = clasesEstado[res.estado] || "estado-pendiente";
 
             const asientosHTML = (res.pasajeros || [])
-                .map(p => `<p class="reserva-detalle">Asiento ${p.asiento}</p>`)
+                .map(p => `<p class="reserva-detalle">Asiento ${escaparHtml(p.asiento)}</p>`)
                 .join("");
 
             const detallesPasajerosHTML = (res.pasajeros || [])
-                .map(p => `<p class="reserva-detalle">${p.nombreCompleto} - Asiento ${p.asiento}</p>`)
+                .map(p => `<p class="reserva-detalle">${escaparHtml(p.nombreCompleto)} - Asiento ${escaparHtml(p.asiento)}</p>`)
                 .join("");
 
             // El servidor decide qué acciones aplican (ventana de check-in de 3 días,

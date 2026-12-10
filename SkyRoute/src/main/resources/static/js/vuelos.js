@@ -57,7 +57,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                         <div class="vuelo-punto">
                             <span class="vuelo-hora">${horaSalida}</span>
                             <span class="vuelo-codigo">${codigoOrigen}</span>
-                            <span class="vuelo-ciudad">${vuelo.origen}</span>
+                            <span class="vuelo-ciudad">${escaparHtml(vuelo.origen)}</span>
                         </div>
                         <div class="vuelo-duracion">
                             <span>${duracionTexto}</span>
@@ -66,7 +66,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                         <div class="vuelo-punto">
                             <span class="vuelo-hora">${horaLlegada}</span>
                             <span class="vuelo-codigo">${codigoDestino}</span>
-                            <span class="vuelo-ciudad">${vuelo.destino}</span>
+                            <span class="vuelo-ciudad">${escaparHtml(vuelo.destino)}</span>
                         </div>
                     </div>
                     <div class="vuelo-precio">
@@ -78,7 +78,8 @@ document.addEventListener("DOMContentLoaded", async () => {
             `;
         }).join("");
     } catch (error) {
-        subtituloEl.textContent = "Error al cargar los vuelos: " + error.message;
+        subtituloEl.textContent = "No se pudieron cargar los vuelos.";
+        mostrarError(error.message, "No se pudieron cargar los vuelos");
     }
 });
 

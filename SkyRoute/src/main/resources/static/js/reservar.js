@@ -4,7 +4,9 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     const params = new URLSearchParams(window.location.search);
     const vueloId = params.get("vueloId");
-    const cantidadPasajeros = Math.max(1, parseInt(params.get("pasajeros") || "1", 10));
+    // Entre 1 y 4 pasajeros, igual que el buscador de inicio y la validación de la API
+    const MAX_PASAJEROS = 4;
+    const cantidadPasajeros = Math.min(MAX_PASAJEROS, Math.max(1, parseInt(params.get("pasajeros"), 10) || 1));
 
     if (!vueloId) {
         window.location.href = "inicio.html";
@@ -34,7 +36,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                     <div class="grupo-campo">
                         <label class="etiqueta" for="pasajero-nombre-${i}">Nombre completo</label>
                         <input type="text" class="campo campo-azul input-nombre" id="pasajero-nombre-${i}"
-                               value="${esPrimero ? perfil.nombreCompleto : ""}" required>
+                               value="${esPrimero ? escaparHtml(perfil.nombreCompleto) : ""}" required>
                     </div>
 
                     <div class="fila-campos">
@@ -55,12 +57,12 @@ document.addEventListener("DOMContentLoaded", async () => {
                             <div class="grupo-campo">
                                 <label class="etiqueta" for="pasajero-correo">Correo electrónico</label>
                                 <input type="email" class="campo campo-azul" id="pasajero-correo"
-                                       value="${perfil.correo}" readonly>
+                                       value="${escaparHtml(perfil.correo)}" readonly>
                             </div>
                             <div class="grupo-campo">
                                 <label class="etiqueta" for="pasajero-telefono">Teléfono</label>
                                 <input type="tel" class="campo campo-azul" id="pasajero-telefono"
-                                       value="${perfil.telefono || ""}" readonly>
+                                       value="${escaparHtml(perfil.telefono)}" readonly>
                             </div>
                         </div>
                     ` : ""}
@@ -89,6 +91,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             window.location.href = "asientos.html";
         });
     } catch (error) {
-        subtituloEl.textContent = "Error al cargar datos: " + error.message;
+        subtituloEl.textContent = "No se pudieron cargar los datos del vuelo.";
+        mostrarError(error.message, "No se pudieron cargar los datos");
     }
 });

@@ -11,6 +11,16 @@ const API_BASE = (window.SKYROUTE_CONFIG && window.SKYROUTE_CONFIG.apiBase) || "
     history.replaceState(null, "", window.location.pathname + window.location.search);
 })();
 
+// Escapa texto antes de meterlo en innerHTML (un nombre con comillas o < > no rompe el HTML)
+function escaparHtml(texto) {
+    return String(texto ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#39;");
+}
+
 function getModoAdmin() {
     return localStorage.getItem("skyroute_modo_admin");
 }
