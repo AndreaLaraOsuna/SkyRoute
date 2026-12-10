@@ -1,8 +1,8 @@
 
-# SkyRoute - Sistema Aerolines
+# SkyRoute - Sistema Aerolineas
 
 
-Poryecto Final - Aplicaciones Web
+Proyecto Final - Aplicaciones Web
 #
 Equipo:
 
@@ -13,6 +13,63 @@ Jesus Ernesto Cisneros Valenzuela - 00000262722
 Paulina Michel Guevara Cervantes - 00000262724
 #
 [Link StoryBoard](https://www.figma.com/design/lbgVcDPZlaZxjkZpFKg9OJ/SistemaReservas?node-id=0-1&t=L1bnRKVACAWvuvwZ-1)
+
+## Instrucciones para ejecutar
+
+El proyecto sigue una arquitectura **cliente-servidor desacoplada**: el frontend (storefront) y el backend (API REST)
+son independientes y se comunican solo con peticiones HTTP (`fetch`). Se pueden ejecutar por separado.
+
+### 1. Backend (API REST + panel de administración)
+
+Desde la carpeta `SkyRoute/SkyRoute` (donde está `pom.xml`):
+
+```
+./mvnw spring-boot:run 
+```
+
+O desde IntelliJ: ejecutar la clase `SkyRouteApplication`.
+
+- API REST: http://localhost:8080/api/...
+- Panel de administración: http://localhost:8080/admin/login
+- Al arrancar, `DataSeeder` inserta los datos de prueba si la base está vacía. Para volver a cargarlos:
+  `DROP DATABASE skyroute_db;` y reiniciar.
+
+### 2. Frontend (storefront)
+
+El storefront son archivos estáticos (HTML, CSS y JavaScript) en `SkyRoute/src/main/resources/static/`.
+Se pueden servir con cualquier servidor web, por ejemplo (los comandos de Node y Python se corren desde la raíz del repositorio):
+
+- **Live Server (VS Code):** abrir la carpeta `static/`, clic derecho en `index.html` → *Open with Live Server*.
+  Queda en http://127.0.0.1:5500/index.html
+
+El backend debe estar corriendo, porque el storefront obtiene todos sus datos de la API.
+
+**Configuración del frontend:** la URL de la API está en `static/js/config.js`:
+
+```js
+window.SKYROUTE_CONFIG = {
+    apiBase: "http://localhost:8080/api"
+};
+```
+
+Si la API se despliega en otro servidor o puerto, solo se cambia ese valor.
+
+**CORS:** como el frontend corre en otro origen (otro puerto), la API solo acepta peticiones de los orígenes
+configurados en `application.properties`:
+
+```
+skyroute.cors.origenes=http://localhost:5500,http://127.0.0.1:5500,http://localhost:3000,http://127.0.0.1:3000
+```
+
+Si el frontend se sirve desde otro puerto o dominio, hay que agregarlo ahí.
+
+### Opción rápida: todo junto
+
+Por comodidad, Spring Boot también sirve el storefront desde `static/`, así que con solo levantar el backend
+se puede usar en http://localhost:8080/ (en este caso no hace falta CORS porque es el mismo origen).
+
+La opción "Realizar reserva" del panel de administración (el admin reserva a nombre de un cliente) abre el
+storefront en http://localhost:8080, porque el panel y su sesión viven en el backend.
 
 Tecnologías utilizadas:
 Java 21
@@ -37,21 +94,17 @@ Pasos de configuración:
 spring.datasource.username=root
 spring.datasource.password=<tu-contraseña>
 
-Instrucciones para ejecutar:
-Desde la carpeta SkyRoute/SkyRoute (donde está pom.xml):
-./mvnw spring-boot:run
+## Credenciales de prueba
 
-Este comando levanta el backend y también el frontend (Spring Boot sirve las páginas del storefront).
+Las crea `DataSeeder`. Todos los clientes usan la contraseña `123456`.
 
-La aplicación queda en http://localhost:8080. Al arrancar, DataSeeder inserta datos de prueba (rutas, aviones, vuelos, un cliente y un administrador) si la base está vacía.
-
-Storefront (cliente): http://localhost:8080/
-Panel de administración: http://localhost:8080/admin/login
-API REST: http://localhost:8080/api/...
-
-Credenciales de prueba:
-CLIENTE - cliente@skyroute.com - 123456
-ADMIN - admin@skyroute.com - admin123
+| Rol | Correo | Contraseña | Datos |
+|---|---|---|---|
+| ADMIN | admin@skyroute.com | admin123 | Panel de administración |
+| CLIENTE | cliente@skyroute.com | 123456 | Ana López: una reserva en cada estado (con check-in disponible) |
+| CLIENTE | luis@skyroute.com | 123456 | Luis Mendoza: algunas reservas |
+| CLIENTE | carlos@skyroute.com | 123456 | Carlos Ramírez: sin reservas |
+| CLIENTE | maria@skyroute.com | 123456 | María Fernández: sin reservas |
 
 Para probar con postman:
 1. Importar los dos archivos de la carpeta postman/:
