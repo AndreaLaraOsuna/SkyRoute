@@ -124,6 +124,8 @@ public class DataSeeder implements CommandLineRunner {
 
             Avion avion3 = crearAvion("XA-SKY03", 120);
             Avion avion4 = crearAvion("XA-SKY04", 186);
+            crearAvion("XA-SKY05", 150);
+            crearAvion("XA-SKY06", 174);
 
             for (int dia : DIAS_CON_VUELOS) {
                 LocalDate fecha = LocalDate.now().plusDays(dia);
