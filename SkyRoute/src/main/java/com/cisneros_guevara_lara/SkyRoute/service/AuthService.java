@@ -27,11 +27,12 @@ public class AuthService {
 
     @Transactional(readOnly = true)
     public LoginResponse autenticar(LoginRequest request) {
+        String correo = normalizarCorreo(request.getCorreo());
         authenticationManager.authenticate(
-                new UsernamePasswordAuthenticationToken(request.getCorreo(), request.getContrasenia())
+                new UsernamePasswordAuthenticationToken(correo, request.getContrasenia())
         );
 
-        Usuario usuario = usuarioRepository.findByCorreo(request.getCorreo())
+        Usuario usuario = usuarioRepository.findByCorreo(correo)
                 .orElseThrow(() -> new BadCredentialsException("Correo o contraseña incorrectos"));
 
         String token = jwtService.generarToken(usuario.getCorreo(), usuario.getRol());
@@ -43,13 +44,14 @@ public class AuthService {
         if (!request.getContrasenia().equals(request.getConfirmarContrasenia())) {
             throw new IllegalArgumentException("Las contraseñas no coinciden");
         }
-        if (usuarioRepository.existsByCorreo(request.getCorreo())) {
+        String correo = normalizarCorreo(request.getCorreo());
+        if (usuarioRepository.existsByCorreo(correo)) {
             throw new IllegalStateException("El correo ya está registrado");
         }
 
         Cliente nuevoCliente = new Cliente();
-        nuevoCliente.setNombreCompleto(request.getNombreCompleto());
-        nuevoCliente.setCorreo(request.getCorreo());
+        nuevoCliente.setNombreCompleto(request.getNombreCompleto().trim());
+        nuevoCliente.setCorreo(correo);
         nuevoCliente.setContrasenia(passwordEncoder.encode(request.getContrasenia()));
         nuevoCliente.setTelefono(request.getTelefono());
         nuevoCliente.setRol("CLIENTE");
@@ -58,5 +60,10 @@ public class AuthService {
         String token = jwtService.generarToken(guardado.getCorreo(), guardado.getRol());
 
         return new LoginResponse(token);
+    }
+
+    // Los correos se guardan y se buscan en minúsculas: Ana@correo.com y ana@correo.com son la misma cuenta
+    private String normalizarCorreo(String correo) {
+        return correo.trim().toLowerCase();
     }
 }
